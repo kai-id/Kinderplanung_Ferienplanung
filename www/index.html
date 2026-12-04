@@ -3,30 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ferien- & Umgangsplaner Bayern (Nov 2026 – Dez 2027)</title>
+  <title>Kinderplanung Bayern (Nov 2026 – Dez 2027)</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --sky-50: #f0f9ff;
-      --sky-100: #e0f2fe;
-      --sky-600: #0284c7;
-      --sky-800: #075985;
-      --emerald-50: #ecfdf5;
-      --emerald-100: #d1fae5;
-      --emerald-600: #059669;
-      --emerald-800: #065f46;
-      --amber-100: #fef3c7;
-      --amber-200: #fde68a;
-      --amber-700: #b45309;
-      --red-50: #fef2f2;
-      --red-600: #dc2626;
-      --violet-50: #f5f3ff;
-      --violet-800: #5b21b6;
-      --slate-900: #0f172a;
+      --accent: #0284c7;
+      --accent-soft: #f0f9ff;
+      --accent-mid: #e0f2fe;
+      --added-soft: #ecfdf5;
+      --added-border: #10b981;
+      --added-text: #065f46;
+      --ferien-bg: #fefce8;
+      --ferien-dot: #eab308;
+      --holiday-text: #dc2626;
     }
 
     * {
@@ -39,196 +32,194 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.4;
       padding: 12px;
       padding-bottom: 48px;
     }
 
     .container {
-      max-width: 1320px;
+      max-width: 1260px;
       margin: 0 auto;
     }
 
-    /* Header & Toolbar */
-    .card {
+    /* Kompakte Top-Leiste */
+    .topbar {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-
-    .header-top {
+      padding: 12px 14px;
+      margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .brand {
+    .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .brand-badges {
-      display: flex;
-      gap: 4px;
-    }
-
-    .brand-badge {
-      background: var(--slate-900);
-      color: #fff;
+    .app-title {
+      font-size: 16px;
       font-weight: 800;
-      font-size: 13px;
-      padding: 8px 9px;
-      border-radius: 10px;
-    }
-
-    .brand-badge.accent {
-      background: var(--sky-600);
-    }
-
-    h1 {
       margin: 0;
-      font-size: 19px;
-      font-weight: 800;
       letter-spacing: -0.01em;
     }
 
-    .subtitle {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .storage-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--emerald-50);
-      color: var(--emerald-800);
-      border: 1px solid #a7f3d0;
-      margin-top: 6px;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button, select, input[type="text"] {
+    select, button, input[type="text"] {
       font-family: inherit;
       font-size: 13px;
       border-radius: 9px;
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 7px 11px;
       background: #fff;
       color: var(--text);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    button:hover {
+    button:hover, select:hover {
       background: #f8fafc;
       border-color: #cbd5e1;
     }
 
     button.primary {
-      background: var(--sky-600);
+      background: var(--text);
       color: #fff;
-      border-color: var(--sky-600);
+      border-color: var(--text);
       font-weight: 600;
     }
 
     button.primary:hover {
-      background: #0369a1;
+      background: #1e293b;
     }
 
-    button.emerald {
-      background: var(--emerald-600);
+    button.accent-btn {
+      background: var(--accent);
       color: #fff;
-      border-color: var(--emerald-600);
-      font-weight: 600;
-    }
-
-    button.emerald:hover {
-      background: #047857;
-    }
-
-    button.dark {
-      background: var(--slate-900);
-      color: #fff;
-      border-color: var(--slate-900);
+      border-color: var(--accent);
       font-weight: 600;
     }
 
     button.danger {
-      color: var(--red-600);
+      color: #dc2626;
       border-color: #fecaca;
-      background: var(--red-50);
+      background: #fef2f2;
     }
 
-    button.active-toggle {
-      background: var(--sky-100);
-      border-color: var(--sky-600);
-      color: var(--sky-800);
+    button.active-pill {
+      background: var(--accent-mid);
+      border-color: var(--accent);
+      color: #0369a1;
       font-weight: 700;
     }
 
-    /* Varianten-Leiste */
-    .variant-bar {
-      display: flex;
-      flex-wrap: wrap;
+    .variant-select {
+      font-weight: 700;
+      background: #f8fafc;
+      min-width: 190px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      gap: 6px;
+      font-weight: 600;
     }
 
-    .variant-bar label {
-      font-size: 12px;
+    /* Aufklappbare Menüs (Varianten & Einstellungen / Export) */
+    .drawer {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .drawer.open {
+      display: block;
+    }
+
+    .drawer-section {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .drawer-label {
+      font-size: 11px;
       font-weight: 700;
-      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    .variant-bar select {
-      font-weight: 700;
-      min-width: 210px;
-      background: #f8fafc;
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
     .note-input {
-      flex: 1;
-      min-width: 220px;
+      width: 100%;
+      margin-top: 8px;
       cursor: text;
     }
 
-    /* Regel-Hinweis */
-    .rule-banner {
-      background: var(--sky-50);
-      border: 1px solid #bae6fd;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: var(--sky-800);
-      margin-top: 12px;
+    .ferien-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
     }
 
-    /* Statistik-Karten */
+    .ferien-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+    }
+
+    .ferien-item-head {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ferien-item-head span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .ferien-item-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .ferien-item-btns button {
+      font-size: 11px;
+      padding: 4px 7px;
+    }
+
+    /* 3 Reduzierte Statistik-Karten */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -248,11 +239,17 @@
       letter-spacing: 0.03em;
     }
 
-    .stat-val {
-      font-size: 22px;
+    .stat-main {
+      font-size: 20px;
       font-weight: 800;
-      margin-top: 3px;
+      margin-top: 4px;
       color: var(--text);
+    }
+
+    .stat-main span.sep {
+      color: #cbd5e1;
+      font-weight: 400;
+      margin: 0 6px;
     }
 
     .stat-sub {
@@ -261,116 +258,54 @@
       margin-top: 2px;
     }
 
-    /* Filter & Modus-Leiste */
-    .controls-bar {
+    /* Kompakte Legende direkt über dem Kalender */
+    .mini-legend {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 0 2px;
     }
 
-    .legend {
+    .legend-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
+      gap: 12px;
       align-items: center;
     }
 
-    .legend-item {
+    .legend-dot-item {
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
 
-    .swatch {
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
+    .box-sample {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
       display: inline-block;
     }
 
-    /* Ferien-Schnellplaner */
-    details.ferien-planner {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-    }
-
-    details.ferien-planner summary {
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .ferien-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .ferien-block {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      background: #fafafa;
-    }
-
-    .ferien-block-title {
-      font-weight: 700;
+    /* Jahres-Trenner */
+    .year-divider {
       font-size: 13px;
-    }
-
-    .ferien-block-dates {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .ferien-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .ferien-actions button {
-      font-size: 11px;
-      padding: 5px 8px;
-    }
-
-    /* Sektions-Überschriften */
-    .year-heading {
-      font-size: 15px;
       font-weight: 800;
-      margin: 18px 0 10px;
-      padding: 8px 12px;
-      background: var(--slate-900);
-      color: #fff;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 18px 0 8px 2px;
     }
 
-    .year-heading span {
-      font-size: 12px;
-      font-weight: 500;
-      color: #cbd5e1;
-    }
-
-    /* Monats-Raster */
+    /* Monats-Grid */
     .months-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 10px;
     }
 
     .month-card {
@@ -385,23 +320,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #f1f5f9;
     }
 
     .month-title {
-      font-weight: 800;
-      font-size: 14px;
+      font-weight: 700;
+      font-size: 13px;
     }
 
     .month-count {
       font-size: 11px;
-      font-weight: 700;
-      color: var(--sky-800);
-      background: var(--sky-50);
-      padding: 2px 7px;
-      border-radius: 999px;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .cal-table {
@@ -413,28 +345,23 @@
 
     .cal-table th {
       font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
+      font-weight: 600;
+      color: #94a3b8;
       text-align: center;
-      padding-bottom: 3px;
+      padding-bottom: 2px;
     }
 
     .kw-col {
-      width: 26px;
+      width: 24px;
       font-size: 10px;
-      font-weight: 700;
-      color: #94a3b8;
+      font-weight: 600;
+      color: #cbd5e1;
       text-align: center;
-      vertical-align: middle;
-    }
-
-    .kw-col.kw-odd {
-      color: #475569;
     }
 
     .day-cell {
       position: relative;
-      height: 34px;
+      height: 32px;
       text-align: center;
       vertical-align: middle;
       border-radius: 7px;
@@ -442,123 +369,88 @@
       font-weight: 600;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      color: #334155;
       background: #fff;
+      transition: transform 0.08s ease;
     }
 
-    .day-cell:hover {
-      transform: scale(1.06);
-      z-index: 4;
+    .day-cell:active {
+      transform: scale(0.94);
     }
 
     .day-empty {
-      height: 34px;
+      height: 32px;
     }
 
-    .weekend-num {
-      color: #475569;
-    }
-
-    /* Schulferien Bayern */
+    /* Ruhigere Farbgebung */
+    /* Schulferien: dezenter gelber Unterton */
     .is-ferien {
-      background-color: var(--amber-100);
+      background-color: var(--ferien-bg);
     }
 
-    /* Regulärer Kindertag (laut Basis-Regel) */
+    /* Regulärer Kindertag */
     .is-kindertag-regular {
-      background-color: var(--sky-100);
-      box-shadow: inset 0 0 0 2px var(--sky-600);
+      background-color: var(--accent-mid);
+      color: #0369a1;
       font-weight: 700;
-      color: var(--sky-800);
-    }
-
-    .is-kindertag-regular.is-ferien {
-      background: linear-gradient(135deg, var(--sky-100) 50%, var(--amber-200) 50%);
-      box-shadow: inset 0 0 0 2px var(--sky-600);
     }
 
     /* Manuell hinzugefügter Kindertag (+) */
     .is-kindertag-added {
-      background-color: var(--emerald-100);
-      box-shadow: inset 0 0 0 2px var(--emerald-600);
-      font-weight: 800;
-      color: var(--emerald-800);
-    }
-
-    .is-kindertag-added.is-ferien {
-      background: linear-gradient(135deg, var(--emerald-100) 50%, var(--amber-200) 50%);
-      box-shadow: inset 0 0 0 2px var(--emerald-600);
+      background-color: var(--added-soft);
+      box-shadow: inset 0 0 0 1.5px var(--added-border);
+      color: var(--added-text);
+      font-weight: 700;
     }
 
     /* Manuell abgewählter Kindertag (-) */
     .is-kindertag-removed {
-      box-shadow: inset 0 0 0 1.5px dashed #64748b;
-      color: #475569;
-      background-color: #f8fafc;
+      box-shadow: inset 0 0 0 1px dashed #94a3b8;
+      color: #94a3b8;
     }
 
-    .is-kindertag-removed.is-ferien {
-      background-color: var(--amber-100);
-      box-shadow: inset 0 0 0 1.5px dashed var(--amber-700);
-    }
-
-    /* Feiertag (Bayern) */
+    /* Feiertag (nur rote Zahl, kein greller Hintergrund) */
     .is-feiertag {
-      color: var(--red-600) !important;
+      color: var(--holiday-text) !important;
       font-weight: 800;
     }
 
-    .is-feiertag:not(.is-kindertag-regular):not(.is-kindertag-added):not(.is-ferien) {
-      background-color: var(--red-50);
+    /* Kleiner Punkt oben rechts für Schulferien, falls gleichzeitig Kindertag */
+    .ferien-pip {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ferien-dot);
     }
 
-    /* Unterrichtsfrei / Besonderer Hinweis (Buß- und Bettag) */
-    .is-special-note:not(.is-feiertag):not(.is-kindertag-regular):not(.is-kindertag-added):not(.is-ferien) {
-      background-color: var(--violet-50);
-      color: var(--violet-800);
-    }
-
-    /* Filter-Hervorhebungen */
-    .highlight-overlaps-active .day-cell:not(.is-overlap) {
-      opacity: 0.25;
-      filter: grayscale(40%);
-    }
-
-    .highlight-changes-active .day-cell:not(.is-manual-change) {
-      opacity: 0.25;
-      filter: grayscale(40%);
-    }
-
-    /* Badges unten links im Tag */
-    .kinder-badge {
+    /* Kleines + oder - unten links nur bei manuellen Änderungen */
+    .change-pip {
       position: absolute;
       bottom: 1px;
       left: 3px;
       font-size: 8px;
-      line-height: 1;
       font-weight: 800;
+      line-height: 1;
     }
 
-    .badge-regular { color: var(--sky-600); }
-    .badge-added { color: var(--emerald-600); }
-    .badge-removed { color: #64748b; }
-
-    .holiday-dot {
-      position: absolute;
-      top: 2px;
-      right: 3px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--red-600);
+    /* Filter */
+    .highlight-overlaps-active .day-cell:not(.is-overlap) {
+      opacity: 0.22;
     }
 
-    /* Modal für Tages-Details */
+    .highlight-changes-active .day-cell:not(.is-manual-change) {
+      opacity: 0.22;
+    }
+
+    /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.45);
       z-index: 100;
       align-items: center;
       justify-content: center;
@@ -572,22 +464,22 @@
     .modal-box {
       background: #fff;
       border-radius: 14px;
-      max-width: 420px;
+      max-width: 380px;
       width: 100%;
       padding: 18px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
     }
 
     .modal-title {
       font-size: 16px;
       font-weight: 800;
-      margin: 0 0 8px;
+      margin: 0 0 10px;
     }
 
     .modal-info {
       font-size: 13px;
       color: #334155;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .modal-info div {
@@ -599,16 +491,15 @@
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--slate-900);
+      background: var(--text);
       color: #fff;
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       z-index: 200;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25);
       display: none;
-      max-width: 92vw;
+      max-width: 90vw;
       text-align: center;
     }
 
@@ -624,18 +515,12 @@
       .no-print {
         display: none !important;
       }
-      .card {
-        box-shadow: none;
-        border: 1px solid #cbd5e1;
-        padding: 8px 12px;
-        margin-bottom: 8px;
-      }
       .months-grid {
         grid-template-columns: repeat(4, 1fr);
         gap: 6px;
       }
       .day-cell, .day-empty {
-        height: 22px;
+        height: 21px;
         font-size: 10px;
       }
     }
@@ -643,84 +528,84 @@
 </head>
 <body>
 <div class="container" id="appRoot">
-  <div class="card">
-    <div class="header-top">
-      <div class="brand">
-        <div class="brand-badges">
-          <span class="brand-badge">26</span>
-          <span class="brand-badge accent">27</span>
-        </div>
-        <div>
-          <h1>Ferien- & Umgangsplaner Bayern</h1>
-          <div class="subtitle">Nov 2026 – Dez 2027 • Feiertage, Schulferien Bayern & ISO-KW 44/26 – KW 52/27</div>
-          <div class="storage-pill" id="storageStatus">Speicherort: Interner Speicher/Documents/Kinderplanung</div>
-        </div>
-      </div>
 
-      <div class="btn-row no-print">
-        <button class="emerald" onclick="exportStandaloneHtml()">HTML-Übersicht</button>
-        <button class="primary" onclick="exportIcs(false)">.ics Alle Tage</button>
-        <button onclick="exportIcs(true)">.ics Nur Änderungen</button>
-        <button onclick="copySummaryText()">Text kopieren</button>
-        <button class="dark" onclick="window.print()">Drucken / PDF</button>
-      </div>
+  <!-- Reduzierte Top-Leiste -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 class="app-title">Kinderplanung</h1>
+      <select id="variantSelect" class="variant-select" onchange="switchVariant(this.value)"></select>
     </div>
 
-    <div class="variant-bar no-print">
-      <label for="variantSelect">Variante:</label>
-      <select id="variantSelect" onchange="switchVariant(this.value)"></select>
-      <button class="primary" onclick="saveAsNewVariant()">+ Neue Variante</button>
-      <button onclick="renameCurrentVariant()">Umbenennen</button>
-      <button onclick="resetCurrentVariant()">Auf Basis zurücksetzen</button>
-      <button class="danger" id="deleteVariantBtn" onclick="deleteCurrentVariant()">Löschen</button>
-      <input type="text" id="variantNote" class="note-input" placeholder="Notiz zur Variante (z. B. Sommerferien 1. Hälfte getauscht)..." oninput="updateVariantNote(this.value)" />
-    </div>
-
-    <div class="rule-banner">
-      <strong>Basis-Umgangsregelung:</strong>
-      <strong>2026 (Nov–Dez):</strong> Gerade KWs = Mo, Di, Fr, Sa, So | Ungerade KWs = nur Mo. &nbsp;•&nbsp;
-      <strong>2027 (ab 01.01.):</strong> Ungerade KWs = Mo, Di, Fr, Sa, So | Gerade KWs = nur Mo.
+    <div class="row-wrap no-print">
+      <button id="btnFerienMenu" class="icon-btn" onclick="toggleDrawer('ferienDrawer')">Ferien planen</button>
+      <button id="btnSettingsMenu" class="icon-btn" onclick="toggleDrawer('settingsDrawer')">Menü & Export</button>
     </div>
   </div>
 
-  <div class="stats-grid" id="statsGrid"></div>
+  <!-- Aufklappbares Menü 1: Ferien schnell aufteilen -->
+  <div class="drawer no-print" id="ferienDrawer">
+    <div class="drawer-label">Schulferien Bayern schnell aufteilen</div>
+    <div class="ferien-grid" id="ferienPlannerList"></div>
+  </div>
 
-  <div class="card no-print">
-    <div class="controls-bar">
-      <div class="legend">
-        <span class="legend-item"><span class="swatch" style="background:#e0f2fe;border:2px solid #0284c7;"></span> Basis-Kindertag (♥)</span>
-        <span class="legend-item"><span class="swatch" style="background:#d1fae5;border:2px solid #059669;"></span> Hinzugefügt (+)</span>
-        <span class="legend-item"><span class="swatch" style="background:#f8fafc;border:1.5px dashed #64748b;"></span> Abgewählt (−)</span>
-        <span class="legend-item"><span class="swatch" style="background:#fef3c7;"></span> Schulferien Bayern</span>
-        <span class="legend-item"><span class="swatch" style="background:#fef2f2;border:1px solid #fecaca;"></span> Feiertag</span>
+  <!-- Aufklappbares Menü 2: Varianten, Filter, Export & Info -->
+  <div class="drawer no-print" id="settingsDrawer">
+    <div class="drawer-section">
+      <div class="drawer-label">Varianten verwalten</div>
+      <div class="row-wrap">
+        <button class="accent-btn" onclick="saveAsNewVariant()">+ Neue Variante</button>
+        <button onclick="renameCurrentVariant()">Umbenennen</button>
+        <button onclick="resetCurrentVariant()">Zurücksetzen</button>
+        <button class="danger" id="deleteVariantBtn" onclick="deleteCurrentVariant()">Löschen</button>
       </div>
+      <input type="text" id="variantNote" class="note-input" placeholder="Notiz zur Variante (z. B. Sommerferien getauscht)..." oninput="updateVariantNote(this.value)" />
+    </div>
 
-      <div class="btn-row">
-        <button id="clickModeBtn" class="active-toggle" onclick="toggleClickMode()">Modus: Tag umschalten (+/−)</button>
-        <button id="filterOverlapsBtn" onclick="toggleHighlight('overlaps')">Nur Ferien-/Feiertags-Kindertage</button>
+    <div class="drawer-section">
+      <div class="drawer-label">Ansicht & Klick-Modus</div>
+      <div class="row-wrap">
+        <button id="clickModeBtn" class="active-pill" onclick="toggleClickMode()">Klick: Tag umschalten (+/−)</button>
+        <button id="filterOverlapsBtn" onclick="toggleHighlight('overlaps')">Nur Ferien-Kindertage</button>
         <button id="filterChangesBtn" onclick="toggleHighlight('changes')">Nur Änderungen (+/−)</button>
       </div>
     </div>
+
+    <div class="drawer-section">
+      <div class="drawer-label">Exportieren & Teilen</div>
+      <div class="row-wrap">
+        <button class="primary" onclick="exportStandaloneHtml()">HTML-Übersicht</button>
+        <button onclick="exportIcs(false)">.ics Alle Kindertage</button>
+        <button onclick="exportIcs(true)">.ics Nur Änderungen</button>
+        <button onclick="copySummaryText()">Text kopieren</button>
+        <button onclick="window.print()">Drucken / PDF</button>
+      </div>
+    </div>
+
+    <div class="drawer-section" style="font-size:12px;color:#64748b;">
+      <div><strong>Basis-Regel:</strong> 2026 gerade KWs = Mo, Di, Fr–So (ungerade = Mo) • 2027 ungerade KWs = Mo, Di, Fr–So (gerade = Mo).</div>
+      <div id="storageStatus" style="margin-top:4px;color:#059669;font-weight:600;"></div>
+    </div>
   </div>
 
-  <details class="ferien-planner no-print">
-    <summary>
-      <span>Ferienblöcke Bayern schnell aufteilen (1. Hälfte / 2. Hälfte / Alle / Frei)</span>
-      <span style="font-size:12px;color:#0284c7;">Aufklappen ▼</span>
-    </summary>
-    <div class="ferien-list" id="ferienPlannerList"></div>
-  </details>
+  <!-- Genau die 3 gewünschten Statistik-Karten -->
+  <div class="stats-grid" id="statsGrid"></div>
 
-  <div class="year-heading">
-    <div>Jahresende 2026 (November & Dezember)</div>
-    <span>KW 44 – KW 53/2026</span>
+  <!-- Dezente Einzeiler-Legende -->
+  <div class="mini-legend">
+    <div class="legend-group">
+      <span class="legend-dot-item"><span class="box-sample" style="background:#e0f2fe;"></span> Kindertag</span>
+      <span class="legend-dot-item"><span class="box-sample" style="background:#ecfdf5;border:1.5px solid #10b981;"></span> Hinzugefügt (+)</span>
+      <span class="legend-dot-item"><span class="box-sample" style="background:#fff;border:1px dashed #94a3b8;"></span> Abgewählt (−)</span>
+      <span class="legend-dot-item"><span class="box-sample" style="background:#fefce8;border:1px solid #fde047;"></span> Ferien</span>
+      <span class="legend-dot-item"><span style="color:#dc2626;font-weight:800;">12</span> Feiertag</span>
+    </div>
+    <span>Nov 2026 – Dez 2027 (Bayern)</span>
   </div>
+
+  <div class="year-divider">2026 (Nov & Dez)</div>
   <div class="months-grid" id="grid2026"></div>
 
-  <div class="year-heading">
-    <div>Kalenderjahr 2027 (Januar – Dezember)</div>
-    <span>KW 53/2026 – KW 52/27</span>
-  </div>
+  <div class="year-divider">2027</div>
   <div class="months-grid" id="grid2027"></div>
 </div>
 
@@ -729,7 +614,7 @@
   <div class="modal-box">
     <h3 class="modal-title" id="modalDateTitle"></h3>
     <div class="modal-info" id="modalBody"></div>
-    <div class="btn-row" style="justify-content:flex-end;">
+    <div class="row-wrap" style="justify-content:flex-end;">
       <button class="primary" id="modalToggleBtn"></button>
       <button onclick="closeModal()">Schließen</button>
     </div>
@@ -768,9 +653,7 @@
           directory: 'DOCUMENTS',
           recursive: true
         });
-      } catch (e) {
-        // Ordner existiert bereits
-      }
+      } catch (e) {}
       return true;
     },
 
@@ -805,9 +688,7 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
             return parsed;
           }
-        } catch (e) {
-          // Datei existiert beim ersten Start noch nicht
-        }
+        } catch (e) {}
       }
       const raw = localStorage.getItem(STORAGE_KEY);
       return raw ? JSON.parse(raw) : null;
@@ -828,7 +709,6 @@
           console.error('Export-Speicherfehler:', err);
         }
       }
-      // Fallback für Desktop-Browser: klassischer Datei-Download
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -838,7 +718,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`Datei heruntergeladen: ${filename}`);
+      showToast(`Heruntergeladen: ${filename}`);
       return false;
     }
   };
@@ -872,13 +752,13 @@
 
   const FERIEN_BLOCKS = [
     { id: 'herbst26', name: 'Herbstferien 2026', start: '2026-11-02', end: '2026-11-06' },
-    { id: 'weihnacht26', name: 'Weihnachtsferien 2026/27', start: '2026-12-24', end: '2027-01-08' },
-    { id: 'winter27', name: 'Winterferien (Frühjahr) 2027', start: '2027-02-08', end: '2027-02-12' },
+    { id: 'weihnacht26', name: 'Weihnachtsferien 26/27', start: '2026-12-24', end: '2027-01-08' },
+    { id: 'winter27', name: 'Winterferien 2027', start: '2027-02-08', end: '2027-02-12' },
     { id: 'oster27', name: 'Osterferien 2027', start: '2027-03-22', end: '2027-04-02' },
     { id: 'pfingst27', name: 'Pfingstferien 2027', start: '2027-05-18', end: '2027-05-28' },
     { id: 'sommer27', name: 'Sommerferien 2027', start: '2027-08-02', end: '2027-09-13' },
     { id: 'herbst27', name: 'Herbstferien 2027', start: '2027-11-02', end: '2027-11-05' },
-    { id: 'weihnacht27', name: 'Weihnachtsferien 2027/28', start: '2027-12-24', end: '2027-12-31' }
+    { id: 'weihnacht27', name: 'Weihnachtsferien 27/28', start: '2027-12-24', end: '2027-12-31' }
   ];
 
   const MONTH_NAMES = [
@@ -909,14 +789,11 @@
     return Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
   }
 
-  // Jahresspezifische Basis-Regel:
-  // 2026: gerade KWs = Mo, Di, Fr, Sa, So | ungerade KWs = Mo
-  // 2027: ungerade KWs = Mo, Di, Fr, Sa, So | gerade KWs = Mo
   function isBaseKindertag(date) {
     const year = date.getFullYear();
     const kw = getISOWeek(date);
     const isOddKw = kw % 2 === 1;
-    const dow = date.getDay(); // 0=So, 1=Mo, 2=Di, 3=Mi, 4=Do, 5=Fr, 6=Sa
+    const dow = date.getDay();
 
     const useFiveDayBlock = (year === 2026) ? !isOddKw : isOddKw;
     if (useFiveDayBlock) {
@@ -931,22 +808,36 @@
   }
 
   // =========================================================================
-  // 4. VARIANTEN-ZUSTAND & VERWALTUNG
+  // 4. VARIANTEN & UI-ZUSTAND
   // =========================================================================
   let appState = {
     activeId: 'default',
     variants: [
       {
         id: 'default',
-        name: 'Standard-Regelung (Basis)',
-        note: 'Regulärer Rhythmus ohne manuelle Änderungen',
-        overrides: {} // { 'YYYY-MM-DD': true | false }
+        name: 'Standard-Regelung',
+        note: '',
+        overrides: {}
       }
     ]
   };
 
-  let clickMode = 'toggle'; // 'toggle' | 'info'
-  let highlightMode = 'none'; // 'none' | 'overlaps' | 'changes'
+  let clickMode = 'toggle';
+  let highlightMode = 'none';
+
+  function toggleDrawer(id) {
+    const target = document.getElementById(id);
+    const willOpen = !target.classList.contains('open');
+    document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+    document.getElementById('btnFerienMenu').classList.remove('active-pill');
+    document.getElementById('btnSettingsMenu').classList.remove('active-pill');
+
+    if (willOpen) {
+      target.classList.add('open');
+      if (id === 'ferienDrawer') document.getElementById('btnFerienMenu').classList.add('active-pill');
+      if (id === 'settingsDrawer') document.getElementById('btnSettingsMenu').classList.add('active-pill');
+    }
+  }
 
   function getActiveVariant() {
     return appState.variants.find(v => v.id === appState.activeId) || appState.variants[0];
@@ -990,7 +881,7 @@
 
   function saveAsNewVariant() {
     const current = getActiveVariant();
-    const name = prompt('Name für die neue Planungs-Variante:', `${current.name} (Kopie)`);
+    const name = prompt('Name für die neue Variante:', `${current.name} (Kopie)`);
     if (!name || !name.trim()) return;
     const newId = 'var_' + Date.now();
     appState.variants.push({
@@ -1006,37 +897,33 @@
 
   function renameCurrentVariant() {
     const current = getActiveVariant();
-    const name = prompt('Neuer Name für diese Variante:', current.name);
+    const name = prompt('Neuer Name:', current.name);
     if (!name || !name.trim()) return;
     current.name = name.trim();
     persistAndRender();
-    showToast('Variante umbenannt');
+    showToast('Umbenannt');
   }
 
   function resetCurrentVariant() {
     const current = getActiveVariant();
-    if (!confirm(`Alle manuellen Änderungen in „${current.name}“ wirklich auf die Basis-Regel zurücksetzen?`)) return;
+    if (!confirm(`Änderungen in „${current.name}“ zurücksetzen?`)) return;
     current.overrides = {};
     persistAndRender();
-    showToast('Auf Basis-Regelung zurückgesetzt');
+    showToast('Zurückgesetzt');
   }
 
   function deleteCurrentVariant() {
-    if (appState.variants.length <= 1) {
-      showToast('Die letzte verbleibende Variante kann nicht gelöscht werden.');
-      return;
-    }
+    if (appState.variants.length <= 1) return;
     const current = getActiveVariant();
-    if (!confirm(`Variante „${current.name}“ wirklich löschen?`)) return;
+    if (!confirm(`Variante „${current.name}“ löschen?`)) return;
     appState.variants = appState.variants.filter(v => v.id !== current.id);
     appState.activeId = appState.variants[0].id;
     persistAndRender();
-    showToast('Variante gelöscht');
+    showToast('Gelöscht');
   }
 
   function updateVariantNote(val) {
-    const current = getActiveVariant();
-    current.note = val;
+    getActiveVariant().note = val;
     KinderStorage.saveState(appState);
   }
 
@@ -1076,11 +963,11 @@
     });
 
     persistAndRender();
-    showToast(`${block.name} aktualisiert`);
+    showToast(`${block.name} angepasst`);
   }
 
   // =========================================================================
-  // 5. RENDERING DER UI
+  // 5. RENDERING
   // =========================================================================
   function renderVariantControls() {
     const select = document.getElementById('variantSelect');
@@ -1096,11 +983,10 @@
   function renderFerienPlanner() {
     const container = document.getElementById('ferienPlannerList');
     container.innerHTML = FERIEN_BLOCKS.map(b => `
-      <div class="ferien-block">
-        <div class="ferien-block-title">${b.name}</div>
-        <div class="ferien-block-dates">${formatGermanDate(b.start)} – ${formatGermanDate(b.end)}</div>
-        <div class="ferien-actions">
-          <button onclick="applyFerienPreset('${b.id}', 'all')">Alle Tage</button>
+      <div class="ferien-item">
+        <div class="ferien-item-head">${b.name} <span>${formatShortDate(b.start)}–${formatShortDate(b.end)}</span></div>
+        <div class="ferien-item-btns">
+          <button onclick="applyFerienPreset('${b.id}', 'all')">Alle</button>
           <button onclick="applyFerienPreset('${b.id}', 'first')">1. Hälfte</button>
           <button onclick="applyFerienPreset('${b.id}', 'second')">2. Hälfte</button>
           <button onclick="applyFerienPreset('${b.id}', 'none')">Frei</button>
@@ -1113,7 +999,7 @@
   function buildMonthCard(year, monthZeroBased, stats) {
     const firstDay = new Date(year, monthZeroBased, 1);
     const daysInMonth = new Date(year, monthZeroBased + 1, 0).getDate();
-    const startWeekday = (firstDay.getDay() + 6) % 7; // Mo=0 ... So=6
+    const startWeekday = (firstDay.getDay() + 6) % 7;
 
     let monthKinderCount = 0;
     let rowsHtml = '';
@@ -1122,9 +1008,8 @@
     while (currentDay <= daysInMonth) {
       const refDate = new Date(year, monthZeroBased, currentDay);
       const kw = getISOWeek(refDate);
-      const isOddKw = kw % 2 === 1;
 
-      let cellsHtml = `<td class="kw-col ${isOddKw ? 'kw-odd' : ''}">${kw}</td>`;
+      let cellsHtml = `<td class="kw-col">${kw}</td>`;
 
       for (let col = 0; col < 7; col++) {
         if ((rowsHtml === '' && col < startWeekday) || currentDay > daysInMonth) {
@@ -1135,25 +1020,22 @@
           const status = getDayStatus(date, iso);
           const ferien = getFerienForDate(iso);
           const holiday = HOLIDAYS_BY[iso];
-          const special = SPECIAL_DAYS_BY[iso];
-          const isWeekend = col === 5 || col === 6;
 
           if (status.active) {
             monthKinderCount++;
-            stats.totalKinder++;
-            if (year === 2026) stats.kinder2026++;
-            else stats.kinder2027++;
-            if (ferien) stats.kinderInFerien++;
+            stats.kinderTage++;
+            if (ferien) stats.ferienMitKindern++;
+          } else {
+            stats.keineKinderTage++;
+            if (ferien) stats.ferienOhneKinder++;
           }
+
           if (status.changeType === 'added') stats.added++;
           if (status.changeType === 'removed') stats.removed++;
-          if (ferien) stats.totalFerien++;
 
           const classes = ['day-cell'];
-          if (isWeekend) classes.push('weekend-num');
           if (ferien) classes.push('is-ferien');
           if (holiday) classes.push('is-feiertag');
-          if (special) classes.push('is-special-note');
 
           if (status.changeType === 'added') {
             classes.push('is-kindertag-added', 'is-manual-change');
@@ -1163,22 +1045,17 @@
             classes.push('is-kindertag-regular');
           }
 
-          if (status.active && (ferien || holiday)) {
+          if (status.active && ferien) {
             classes.push('is-overlap');
           }
 
-          let badgeHtml = '';
-          if (status.changeType === 'added') {
-            badgeHtml = `<span class="kinder-badge badge-added">+</span>`;
-          } else if (status.changeType === 'removed') {
-            badgeHtml = `<span class="kinder-badge badge-removed">−</span>`;
-          } else if (status.active) {
-            badgeHtml = `<span class="kinder-badge badge-regular">♥</span>`;
-          }
+          // Dezente Marker nur wo nötig
+          const ferienPip = (ferien && status.active) ? `<span class="ferien-pip"></span>` : '';
+          let changePip = '';
+          if (status.changeType === 'added') changePip = `<span class="change-pip" style="color:#059669;">+</span>`;
+          if (status.changeType === 'removed') changePip = `<span class="change-pip" style="color:#64748b;">−</span>`;
 
-          const dotHtml = holiday ? `<span class="holiday-dot"></span>` : '';
-
-          cellsHtml += `<td class="${classes.join(' ')}" onclick="handleDayClick('${iso}')">${currentDay}${badgeHtml}${dotHtml}</td>`;
+          cellsHtml += `<td class="${classes.join(' ')}" onclick="handleDayClick('${iso}')">${currentDay}${ferienPip}${changePip}</td>`;
           currentDay++;
         }
       }
@@ -1189,7 +1066,7 @@
       <div class="month-card">
         <div class="month-header">
           <span class="month-title">${MONTH_NAMES[monthZeroBased]} ${year}</span>
-          <span class="month-count">${monthKinderCount} Kindertage</span>
+          <span class="month-count">${monthKinderCount} Tage</span>
         </div>
         <table class="cal-table">
           <thead>
@@ -1207,11 +1084,10 @@
     renderVariantControls();
 
     const stats = {
-      kinder2026: 0,
-      kinder2027: 0,
-      totalKinder: 0,
-      kinderInFerien: 0,
-      totalFerien: 0,
+      kinderTage: 0,
+      keineKinderTage: 0,
+      ferienMitKindern: 0,
+      ferienOhneKinder: 0,
       added: 0,
       removed: 0
     };
@@ -1227,26 +1103,33 @@
 
     const netDiff = stats.added - stats.removed;
     const netText = netDiff > 0 ? `+${netDiff}` : `${netDiff}`;
+    const totalDays = stats.kinderTage + stats.keineKinderTage;
+    const totalFerien = stats.ferienMitKindern + stats.ferienOhneKinder;
 
     document.getElementById('statsGrid').innerHTML = `
       <div class="stat-card">
-        <div class="stat-label">Kindertage Nov–Dez 2026</div>
-        <div class="stat-val" style="color:#0284c7;">${stats.kinder2026}</div>
-        <div class="stat-sub">Regel 2026 (gerade KWs 5 Tage)</div>
+        <div class="stat-label">Kindertage / Keine Kindertage</div>
+        <div class="stat-main">
+          <span style="color:#0284c7;">${stats.kinderTage}</span>
+          <span class="sep">/</span>
+          <span style="color:#64748b;">${stats.keineKinderTage}</span>
+        </div>
+        <div class="stat-sub">Gesamtzeitraum: ${totalDays} Tage</div>
       </div>
+
       <div class="stat-card">
-        <div class="stat-label">Kindertage Gesamtjahr 2027</div>
-        <div class="stat-val" style="color:#0284c7;">${stats.kinder2027}</div>
-        <div class="stat-sub">Regel 2027 (ungerade KWs 5 Tage)</div>
+        <div class="stat-label">Ferientage Kinder / Ohne Kinder</div>
+        <div class="stat-main">
+          <span style="color:#0284c7;">${stats.ferienMitKindern}</span>
+          <span class="sep">/</span>
+          <span style="color:#64748b;">${stats.ferienOhneKinder}</span>
+        </div>
+        <div class="stat-sub">Schulferien Bayern gesamt: ${totalFerien} Tage</div>
       </div>
+
       <div class="stat-card">
-        <div class="stat-label">Gesamt (Nov 26 – Dez 27)</div>
-        <div class="stat-val">${stats.totalKinder}</div>
-        <div class="stat-sub">davon ${stats.kinderInFerien} in den Schulferien</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Bilanz vs. Basis-Regel</div>
-        <div class="stat-val" style="color:${netDiff >= 0 ? '#059669' : '#dc2626'};">${netText} Tage</div>
+        <div class="stat-label">Bilanz vs. Basis</div>
+        <div class="stat-main" style="color:${netDiff >= 0 ? '#059669' : '#dc2626'};">${netText} Tage</div>
         <div class="stat-sub">+${stats.added} hinzu / −${stats.removed} abgewählt</div>
       </div>
     `;
@@ -1266,8 +1149,8 @@
   function toggleClickMode() {
     clickMode = clickMode === 'toggle' ? 'info' : 'toggle';
     const btn = document.getElementById('clickModeBtn');
-    btn.textContent = clickMode === 'toggle' ? 'Modus: Tag umschalten (+/−)' : 'Modus: Tages-Details';
-    btn.classList.toggle('active-toggle', clickMode === 'toggle');
+    btn.textContent = clickMode === 'toggle' ? 'Klick: Tag umschalten (+/−)' : 'Klick: Tages-Info';
+    btn.classList.toggle('active-pill', clickMode === 'toggle');
   }
 
   function toggleHighlight(mode) {
@@ -1275,8 +1158,8 @@
     const root = document.getElementById('appRoot');
     root.classList.toggle('highlight-overlaps-active', highlightMode === 'overlaps');
     root.classList.toggle('highlight-changes-active', highlightMode === 'changes');
-    document.getElementById('filterOverlapsBtn').classList.toggle('active-toggle', highlightMode === 'overlaps');
-    document.getElementById('filterChangesBtn').classList.toggle('active-toggle', highlightMode === 'changes');
+    document.getElementById('filterOverlapsBtn').classList.toggle('active-pill', highlightMode === 'overlaps');
+    document.getElementById('filterChangesBtn').classList.toggle('active-pill', highlightMode === 'changes');
   }
 
   function openDayModal(iso) {
@@ -1290,15 +1173,15 @@
 
     document.getElementById('modalDateTitle').textContent = `${weekday}, ${formatGermanDate(iso)} (KW ${kw})`;
     document.getElementById('modalBody').innerHTML = `
-      <div><strong>Status:</strong> ${status.active ? 'Kindertag bei dir' : 'Kein Kindertag'}</div>
-      <div><strong>Basis-Regel (${date.getFullYear()}):</strong> ${status.base ? 'Regulärer Kindertag' : 'Regulär frei'}</div>
+      <div><strong>Status:</strong> ${status.active ? 'Kindertag' : 'Kein Kindertag'}</div>
+      <div><strong>Basis-Regel (${date.getFullYear()}):</strong> ${status.base ? 'Kindertag' : 'Frei'}</div>
       ${holiday ? `<div style="color:#dc2626;"><strong>Feiertag:</strong> ${holiday}</div>` : ''}
-      ${ferien ? `<div style="color:#b45309;"><strong>Schulferien:</strong> ${ferien.name}</div>` : ''}
-      ${special ? `<div style="color:#5b21b6;"><strong>Hinweis:</strong> ${special}</div>` : ''}
+      ${ferien ? `<div style="color:#a16207;"><strong>Schulferien:</strong> ${ferien.name}</div>` : ''}
+      ${special ? `<div style="color:#64748b;"><strong>Hinweis:</strong> ${special}</div>` : ''}
     `;
 
     const toggleBtn = document.getElementById('modalToggleBtn');
-    toggleBtn.textContent = status.active ? 'Kindertag abwählen (−)' : 'Als Kindertag hinzufügen (+)';
+    toggleBtn.textContent = status.active ? 'Abwählen (−)' : 'Hinzufügen (+)';
     toggleBtn.onclick = () => {
       toggleDateOverride(iso);
       closeModal();
@@ -1312,7 +1195,7 @@
   }
 
   // =========================================================================
-  // 7. EXPORTE (HTML-ÜBERSICHT, .ICS, TEXT)
+  // 7. EXPORTE
   // =========================================================================
   function getAllPlannedDates(onlyChanges = false) {
     const list = [];
@@ -1349,14 +1232,16 @@
 </head>
 <body>
   <div class="container">
-    <div class="card">
-      <h1>Ferien- & Umgangsplan: ${escapeHtml(variant.name)}</h1>
-      <div class="subtitle">${escapeHtml(variant.note || 'Bayern • Nov 2026 – Dez 2027')}</div>
+    <div class="topbar">
+      <div>
+        <h1 class="app-title">Kinderplanung: ${escapeHtml(variant.name)}</h1>
+        <div style="font-size:12px;color:#64748b;">${escapeHtml(variant.note || 'Bayern • Nov 2026 – Dez 2027')}</div>
+      </div>
     </div>
     ${statsHtml}
-    <div class="year-heading"><div>Jahresende 2026 (Nov & Dez)</div><span>KW 44 – KW 53</span></div>
+    <div class="year-divider">2026 (Nov & Dez)</div>
     ${grid26}
-    <div class="year-heading"><div>Kalenderjahr 2027</div><span>KW 53/26 – KW 52/27</span></div>
+    <div class="year-divider">2027</div>
     ${grid27}
   </div>
 </body>
@@ -1384,7 +1269,7 @@
       const endStr = toIsoDate(nextDay.getFullYear(), nextDay.getMonth(), nextDay.getDate()).replace(/-/g, '');
 
       let summary = 'Kindertag';
-      if (item.status.changeType === 'added') summary = 'Kindertag (Ferienplanung +)';
+      if (item.status.changeType === 'added') summary = 'Kindertag (+)';
       if (item.status.changeType === 'removed') summary = 'Kindertag ENTFÄLLT (−)';
 
       lines.push(
@@ -1401,7 +1286,8 @@
 
     lines.push('END:VCALENDAR');
     const suffix = onlyChanges ? '_Aenderungen' : '_AlleTage';
-    await KinderStorage.saveExportFile(`Kinderplanung_${safeName}${suffix}.ics`, lines.join('\r\n'));
+    await KinderStorage.saveExportFile(`Kinderplanung_${safeName}${suffix}.ics`, lines.join('
+'));
   }
 
   function copySummaryText() {
@@ -1411,20 +1297,18 @@
     const removed = changes.filter(c => c.status.changeType === 'removed').map(c => formatGermanDate(c.iso));
 
     const text = [
-      `Ferien- & Umgangsplanung (${variant.name})`,
+      `Kinderplanung (${variant.name})`,
       variant.note ? `Notiz: ${variant.note}` : '',
       '',
-      `Zusätzliche Kindertage (+${added.length}):`,
-      added.length ? added.join(', ') : 'Keine',
-      '',
-      `Abgewählte Kindertage (−${removed.length}):`,
-      removed.length ? removed.join(', ') : 'Keine'
-    ].filter(Boolean).join('\n');
+      `Hinzugefügt (+${added.length}): ${added.length ? added.join(', ') : 'Keine'}`,
+      `Abgewählt (−${removed.length}): ${removed.length ? removed.join(', ') : 'Keine'}`
+    ].filter(Boolean).join('
+');
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast('Zusammenfassung in Zwischenablage kopiert'));
+      navigator.clipboard.writeText(text).then(() => showToast('In Zwischenablage kopiert'));
     } else {
-      prompt('Text zum Kopieren:', text);
+      prompt('Text kopieren:', text);
     }
   }
 
@@ -1434,6 +1318,11 @@
   function formatGermanDate(iso) {
     const [y, m, d] = iso.split('-');
     return `${d}.${m}.${y}`;
+  }
+
+  function formatShortDate(iso) {
+    const [y, m, d] = iso.split('-');
+    return `${d}.${m}.`;
   }
 
   function escapeHtml(str) {
@@ -1451,7 +1340,7 @@
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => {
       el.style.display = 'none';
-    }, 3200);
+    }, 2800);
   }
 
   (async function init() {
@@ -1463,9 +1352,9 @@
     }
     const statusEl = document.getElementById('storageStatus');
     if (KinderStorage.isNative()) {
-      statusEl.textContent = 'Verbunden: Interner Speicher/Documents/Kinderplanung';
+      statusEl.textContent = 'Speicherort: Interner Speicher/Documents/Kinderplanung';
     } else {
-      statusEl.textContent = 'Browser-Modus (in der Android-App automatisch: Documents/Kinderplanung)';
+      statusEl.textContent = 'Browser-Speicher aktiv (in der App: Documents/Kinderplanung)';
     }
     renderFerienPlanner();
     renderAll();
