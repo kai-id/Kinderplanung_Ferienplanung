@@ -1049,7 +1049,6 @@
             classes.push('is-overlap');
           }
 
-          // Dezente Marker nur wo nötig
           const ferienPip = (ferien && status.active) ? `<span class="ferien-pip"></span>` : '';
           let changePip = '';
           if (status.changeType === 'added') changePip = `<span class="change-pip" style="color:#059669;">+</span>`;
@@ -1286,8 +1285,7 @@
 
     lines.push('END:VCALENDAR');
     const suffix = onlyChanges ? '_Aenderungen' : '_AlleTage';
-    await KinderStorage.saveExportFile(`Kinderplanung_${safeName}${suffix}.ics`, lines.join('
-'));
+    await KinderStorage.saveExportFile(`Kinderplanung_${safeName}${suffix}.ics`, lines.join('\r\n'));
   }
 
   function copySummaryText() {
@@ -1302,8 +1300,7 @@
       '',
       `Hinzugefügt (+${added.length}): ${added.length ? added.join(', ') : 'Keine'}`,
       `Abgewählt (−${removed.length}): ${removed.length ? removed.join(', ') : 'Keine'}`
-    ].filter(Boolean).join('
-');
+    ].filter(Boolean).join('\n');
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => showToast('In Zwischenablage kopiert'));
