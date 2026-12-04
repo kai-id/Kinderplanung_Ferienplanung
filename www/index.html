@@ -131,7 +131,7 @@
       font-weight: 600;
     }
 
-    /* Aufklappbare Menüs (Varianten & Einstellungen / Export) */
+    /* Aufklappbare Menüs */
     .drawer {
       display: none;
       background: var(--card);
@@ -216,7 +216,7 @@
       padding: 4px 7px;
     }
 
-    /* 3 Reduzierte Statistik-Karten */
+    /* 3 Reduzierte Statistik-Karten (nur 2027) */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -383,19 +383,16 @@
     }
 
     /* Ruhigere Farbgebung */
-    /* Schulferien: dezenter gelber Unterton */
     .is-ferien {
       background-color: var(--ferien-bg);
     }
 
-    /* Regulärer Kindertag */
     .is-kindertag-regular {
       background-color: var(--accent-mid);
       color: #0369a1;
       font-weight: 700;
     }
 
-    /* Manuell hinzugefügter Kindertag (+) */
     .is-kindertag-added {
       background-color: var(--added-soft);
       box-shadow: inset 0 0 0 1.5px var(--added-border);
@@ -403,19 +400,16 @@
       font-weight: 700;
     }
 
-    /* Manuell abgewählter Kindertag (-) */
     .is-kindertag-removed {
       box-shadow: inset 0 0 0 1px dashed #94a3b8;
       color: #94a3b8;
     }
 
-    /* Feiertag (nur rote Zahl, kein greller Hintergrund) */
     .is-feiertag {
       color: var(--holiday-text) !important;
       font-weight: 800;
     }
 
-    /* Kleiner Punkt oben rechts für Schulferien, falls gleichzeitig Kindertag */
     .ferien-pip {
       position: absolute;
       top: 3px;
@@ -426,7 +420,6 @@
       background: var(--ferien-dot);
     }
 
-    /* Kleines + oder - unten links nur bei manuellen Änderungen */
     .change-pip {
       position: absolute;
       bottom: 1px;
@@ -587,7 +580,7 @@
     </div>
   </div>
 
-  <!-- Genau die 3 gewünschten Statistik-Karten -->
+  <!-- 3 Statistik-Karten (berechnen ausschließlich 2027) -->
   <div class="stats-grid" id="statsGrid"></div>
 
   <!-- Dezente Einzeiler-Legende -->
@@ -967,7 +960,7 @@
   }
 
   // =========================================================================
-  // 5. RENDERING
+  // 5. RENDERING (2026 & 2027 IM KALENDER, STATISTIK NUR FÜR 2027)
   // =========================================================================
   function renderVariantControls() {
     const select = document.getElementById('variantSelect');
@@ -996,7 +989,7 @@
     `).join('');
   }
 
-  function buildMonthCard(year, monthZeroBased, stats) {
+  function buildMonthCard(year, monthZeroBased, stats2027) {
     const firstDay = new Date(year, monthZeroBased, 1);
     const daysInMonth = new Date(year, monthZeroBased + 1, 0).getDate();
     const startWeekday = (firstDay.getDay() + 6) % 7;
@@ -1023,15 +1016,20 @@
 
           if (status.active) {
             monthKinderCount++;
-            stats.kinderTage++;
-            if (ferien) stats.ferienMitKindern++;
-          } else {
-            stats.keineKinderTage++;
-            if (ferien) stats.ferienOhneKinder++;
           }
 
-          if (status.changeType === 'added') stats.added++;
-          if (status.changeType === 'removed') stats.removed++;
+          // Statistik-Karten ausschließlich für 2027 befüllen
+          if (year === 2027 && stats2027) {
+            if (status.active) {
+              stats2027.kinderTage++;
+              if (ferien) stats2027.ferienMitKindern++;
+            } else {
+              stats2027.keineKinderTage++;
+              if (ferien) stats2027.ferienOhneKinder++;
+            }
+            if (status.changeType === 'added') stats2027.added++;
+            if (status.changeType === 'removed') stats2027.removed++;
+          }
 
           const classes = ['day-cell'];
           if (ferien) classes.push('is-ferien');
@@ -1082,7 +1080,7 @@
   function renderAll() {
     renderVariantControls();
 
-    const stats = {
+    const stats2027 = {
       kinderTage: 0,
       keineKinderTage: 0,
       ferienMitKindern: 0,
@@ -1091,45 +1089,47 @@
       removed: 0
     };
 
+    // 2026 wird im Kalender gerendert, fließt aber nicht in stats2027 ein
     document.getElementById('grid2026').innerHTML =
-      buildMonthCard(2026, 10, stats) + buildMonthCard(2026, 11, stats);
+      buildMonthCard(2026, 10, null) + buildMonthCard(2026, 11, null);
 
+    // 2027 wird gerendert und befüllt stats2027
     let html2027 = '';
     for (let m = 0; m < 12; m++) {
-      html2027 += buildMonthCard(2027, m, stats);
+      html2027 += buildMonthCard(2027, m, stats2027);
     }
     document.getElementById('grid2027').innerHTML = html2027;
 
-    const netDiff = stats.added - stats.removed;
+    const netDiff = stats2027.added - stats2027.removed;
     const netText = netDiff > 0 ? `+${netDiff}` : `${netDiff}`;
-    const totalDays = stats.kinderTage + stats.keineKinderTage;
-    const totalFerien = stats.ferienMitKindern + stats.ferienOhneKinder;
+    const totalDays = stats2027.kinderTage + stats2027.keineKinderTage;
+    const totalFerien = stats2027.ferienMitKindern + stats2027.ferienOhneKinder;
 
     document.getElementById('statsGrid').innerHTML = `
       <div class="stat-card">
-        <div class="stat-label">Kindertage / Keine Kindertage</div>
+        <div class="stat-label">Kindertage / Keine Kindertage (2027)</div>
         <div class="stat-main">
-          <span style="color:#0284c7;">${stats.kinderTage}</span>
+          <span style="color:#0284c7;">${stats2027.kinderTage}</span>
           <span class="sep">/</span>
-          <span style="color:#64748b;">${stats.keineKinderTage}</span>
+          <span style="color:#64748b;">${stats2027.keineKinderTage}</span>
         </div>
-        <div class="stat-sub">Gesamtzeitraum: ${totalDays} Tage</div>
+        <div class="stat-sub">Jahr 2027 gesamt: ${totalDays} Tage</div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-label">Ferientage Kinder / Ohne Kinder</div>
+        <div class="stat-label">Ferientage Kinder / Ohne Kinder (2027)</div>
         <div class="stat-main">
-          <span style="color:#0284c7;">${stats.ferienMitKindern}</span>
+          <span style="color:#0284c7;">${stats2027.ferienMitKindern}</span>
           <span class="sep">/</span>
-          <span style="color:#64748b;">${stats.ferienOhneKinder}</span>
+          <span style="color:#64748b;">${stats2027.ferienOhneKinder}</span>
         </div>
-        <div class="stat-sub">Schulferien Bayern gesamt: ${totalFerien} Tage</div>
+        <div class="stat-sub">Schulferien Bayern 2027: ${totalFerien} Tage</div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-label">Bilanz vs. Basis</div>
+        <div class="stat-label">Bilanz vs. Basis (2027)</div>
         <div class="stat-main" style="color:${netDiff >= 0 ? '#059669' : '#dc2626'};">${netText} Tage</div>
-        <div class="stat-sub">+${stats.added} hinzu / −${stats.removed} abgewählt</div>
+        <div class="stat-sub">+${stats2027.added} hinzu / −${stats2027.removed} abgewählt</div>
       </div>
     `;
   }
