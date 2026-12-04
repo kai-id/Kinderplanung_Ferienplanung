@@ -1,0 +1,16 @@
+{
+  "name": "kinderplanung-bayern",
+  "version": "1.0.0",
+  "description": "Ferien- & Umgangsplaner Bayern",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
