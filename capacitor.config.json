@@ -1,0 +1,6 @@
+{
+  "appId": "de.kinderplanung.bayern",
+  "appName": "Kinderplanung",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
