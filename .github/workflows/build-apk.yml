@@ -1,0 +1,51 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 (für Android Gradle) einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Abhängigkeiten installieren
+        run: npm install
+
+      - name: Android-Plattform hinzufügen & synchronisieren
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Speicher-Berechtigungen für Android 9/10 in AndroidManifest.xml ergänzen
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<application/<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" \/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" \/>\n    <application/' $MANIFEST
+
+      - name: Debug-APK kompilieren
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Fertige APK als Artifact hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kinderplanung-Bayern-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
