@@ -223,7 +223,7 @@
       padding: 4px 7px;
     }
 
-    /* 4 Statistik-Karten (2x2 auf Desktop, nebeneinander auf Mobil) */
+    /* 4 Statistik-Karten (2x2 auf Mobil, 4 nebeneinander auf Desktop) */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -597,7 +597,7 @@
     </div>
 
     <div class="drawer-section" style="font-size:12px;color:#64748b;">
-      <div><strong>Basis-Regel:</strong> 2026 gerade KWs = Mo, Di, Fr–So (ungerade = Mo) • 2027 ungerade KWs = Mo, Di, Fr–So (gerade = Mo).</div>
+      <div><strong>Basis-Regel:</strong> ISO-Jahr 2026 gerade KWs = Mo, Di, Fr–So (ungerade inkl. KW 53 = Mo) • ISO-Jahr 2027 ungerade KWs = Mo, Di, Fr–So (gerade = Mo).</div>
       <div id="storageStatus" style="margin-top:4px;color:#059669;font-weight:600;"></div>
     </div>
   </div>
@@ -783,7 +783,7 @@
   const WEEKDAY_NAMES = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
   // =========================================================================
-  // 3. KALENDER- & ISO-KW-LOGIK
+  // 3. KALENDER- & ISO-KW-LOGIK (INKL. KORREKTEM ISO-JAHR FÜR KW 53)
   // =========================================================================
   function toIsoDate(year, monthZeroBased, day) {
     const m = String(monthZeroBased + 1).padStart(2, '0');
@@ -796,21 +796,27 @@
     return new Date(y, m - 1, d);
   }
 
-  function getISOWeek(date) {
+  function getISOWeekInfo(date) {
     const tmp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
     const dayNum = tmp.getUTCDay() || 7;
     tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
-    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
-    return Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+    const isoYear = tmp.getUTCFullYear();
+    const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+    const kw = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+    return { kw, isoYear };
+  }
+
+  function getISOWeek(date) {
+    return getISOWeekInfo(date).kw;
   }
 
   function isBaseKindertag(date) {
-    const year = date.getFullYear();
-    const kw = getISOWeek(date);
+    const { kw, isoYear } = getISOWeekInfo(date);
     const isOddKw = kw % 2 === 1;
     const dow = date.getDay();
 
-    const useFiveDayBlock = (year === 2026) ? !isOddKw : isOddKw;
+    // ISO-Jahr entscheidet: Fr 01.01., Sa 02.01. und So 03.01.2027 gehören noch zu 2026-KW53 (ungerade -> nur Mo)
+    const useFiveDayBlock = (isoYear <= 2026) ? !isOddKw : isOddKw;
     if (useFiveDayBlock) {
       return dow === 1 || dow === 2 || dow === 5 || dow === 6 || dow === 0;
     } else {
@@ -1220,17 +1226,17 @@
 
   function openDayModal(iso) {
     const date = parseIsoDate(iso);
-    const kw = getISOWeek(date);
+    const { kw, isoYear } = getISOWeekInfo(date);
     const weekday = WEEKDAY_NAMES[date.getDay()];
     const status = getDayStatus(date, iso);
     const ferien = getFerienForDate(iso);
     const holiday = HOLIDAYS_BY[iso];
     const special = SPECIAL_DAYS_BY[iso];
 
-    document.getElementById('modalDateTitle').textContent = `${weekday}, ${formatGermanDate(iso)} (KW ${kw})`;
+    document.getElementById('modalDateTitle').textContent = `${weekday}, ${formatGermanDate(iso)} (KW ${kw}/${isoYear})`;
     document.getElementById('modalBody').innerHTML = `
       <div><strong>Status:</strong> ${status.active ? 'Kindertag' : 'Kein Kindertag'}</div>
-      <div><strong>Basis-Regel (${date.getFullYear()}):</strong> ${status.base ? 'Kindertag' : 'Frei'}</div>
+      <div><strong>Basis-Regel (ISO ${isoYear}):</strong> ${status.base ? 'Kindertag' : 'Frei'}</div>
       ${holiday ? `<div style="color:#dc2626;"><strong>Feiertag:</strong> ${holiday}</div>` : ''}
       ${ferien ? `<div style="color:#a16207;"><strong>Schulferien:</strong> ${ferien.name}</div>` : ''}
       ${special ? `<div style="color:#64748b;"><strong>Hinweis:</strong> ${special}</div>` : ''}
