@@ -70,7 +70,7 @@
       letter-spacing: -0.01em;
     }
 
-    select, button, input[type="text"] {
+    select, button, input[type="text"], input[type="number"] {
       font-family: inherit;
       font-size: 13px;
       border-radius: 9px;
@@ -179,6 +179,13 @@
       cursor: text;
     }
 
+    .urlaub-input {
+      width: 84px;
+      font-weight: 700;
+      text-align: center;
+      cursor: text;
+    }
+
     .ferien-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -216,12 +223,18 @@
       padding: 4px 7px;
     }
 
-    /* 3 Reduzierte Statistik-Karten (nur 2027) */
+    /* 4 Statistik-Karten (2x2 auf Desktop, nebeneinander auf Mobil) */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
 
     .stat-card {
@@ -541,8 +554,17 @@
     <div class="ferien-grid" id="ferienPlannerList"></div>
   </div>
 
-  <!-- Aufklappbares Menü 2: Varianten, Filter, Export & Info -->
+  <!-- Aufklappbares Menü 2: Einstellungen, Varianten, Filter & Export -->
   <div class="drawer no-print" id="settingsDrawer">
+    <div class="drawer-section">
+      <div class="drawer-label">Urlaubstage (2027) einstellen</div>
+      <div class="row-wrap">
+        <label for="urlaubTotalInput" style="font-size:13px;font-weight:600;">Gesamte Urlaubstage:</label>
+        <input type="number" id="urlaubTotalInput" class="urlaub-input" min="0" max="365" step="0.5" value="30" oninput="updateUrlaubTotal(this.value)" />
+        <span style="font-size:12px;color:#64748b;">(Ferien-Kindertage Mo–Fr ohne Feiertag werden automatisch abgezogen)</span>
+      </div>
+    </div>
+
     <div class="drawer-section">
       <div class="drawer-label">Varianten verwalten</div>
       <div class="row-wrap">
@@ -580,7 +602,7 @@
     </div>
   </div>
 
-  <!-- 3 Statistik-Karten (berechnen ausschließlich 2027) -->
+  <!-- 4 Statistik-Karten (berechnen ausschließlich 2027) -->
   <div class="stats-grid" id="statsGrid"></div>
 
   <!-- Dezente Einzeiler-Legende -->
@@ -805,6 +827,7 @@
   // =========================================================================
   let appState = {
     activeId: 'default',
+    totalUrlaubstage: 30,
     variants: [
       {
         id: 'default',
@@ -850,6 +873,12 @@
   async function persistAndRender() {
     await KinderStorage.saveState(appState);
     renderAll();
+  }
+
+  function updateUrlaubTotal(val) {
+    const parsed = parseFloat(val);
+    appState.totalUrlaubstage = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+    persistAndRender();
   }
 
   function toggleDateOverride(iso) {
@@ -971,6 +1000,11 @@
     const active = getActiveVariant();
     document.getElementById('variantNote').value = active.note || '';
     document.getElementById('deleteVariantBtn').disabled = appState.variants.length <= 1;
+
+    const urlaubInput = document.getElementById('urlaubTotalInput');
+    if (document.activeElement !== urlaubInput) {
+      urlaubInput.value = appState.totalUrlaubstage ?? 30;
+    }
   }
 
   function renderFerienPlanner() {
@@ -1013,6 +1047,7 @@
           const status = getDayStatus(date, iso);
           const ferien = getFerienForDate(iso);
           const holiday = HOLIDAYS_BY[iso];
+          const dow = date.getDay();
 
           if (status.active) {
             monthKinderCount++;
@@ -1022,7 +1057,14 @@
           if (year === 2027 && stats2027) {
             if (status.active) {
               stats2027.kinderTage++;
-              if (ferien) stats2027.ferienMitKindern++;
+              if (ferien) {
+                stats2027.ferienMitKindern++;
+                // Urlaubstage: Werktage Mo-Fr in den Schulferien mit Kindern ohne gesetzlichen Feiertag
+                const isWeekday = dow >= 1 && dow <= 5;
+                if (isWeekday && !holiday) {
+                  stats2027.urlaubNeeded++;
+                }
+              }
             } else {
               stats2027.keineKinderTage++;
               if (ferien) stats2027.ferienOhneKinder++;
@@ -1085,6 +1127,7 @@
       keineKinderTage: 0,
       ferienMitKindern: 0,
       ferienOhneKinder: 0,
+      urlaubNeeded: 0,
       added: 0,
       removed: 0
     };
@@ -1104,6 +1147,10 @@
     const netText = netDiff > 0 ? `+${netDiff}` : `${netDiff}`;
     const totalDays = stats2027.kinderTage + stats2027.keineKinderTage;
     const totalFerien = stats2027.ferienMitKindern + stats2027.ferienOhneKinder;
+
+    const totalUrlaub = Number(appState.totalUrlaubstage ?? 30);
+    const availableUrlaub = Math.round((totalUrlaub - stats2027.urlaubNeeded) * 10) / 10;
+    const availColor = availableUrlaub >= 0 ? '#059669' : '#dc2626';
 
     document.getElementById('statsGrid').innerHTML = `
       <div class="stat-card">
@@ -1130,6 +1177,16 @@
         <div class="stat-label">Bilanz vs. Basis (2027)</div>
         <div class="stat-main" style="color:${netDiff >= 0 ? '#059669' : '#dc2626'};">${netText} Tage</div>
         <div class="stat-sub">+${stats2027.added} hinzu / −${stats2027.removed} abgewählt</div>
+      </div>
+
+      <div class="stat-card" style="cursor:pointer;" onclick="toggleDrawer('settingsDrawer')" title="In Menü & Export anpassen">
+        <div class="stat-label">Urlaubstage (Verfügbar / Gesamt)</div>
+        <div class="stat-main">
+          <span style="color:${availColor};">${availableUrlaub}</span>
+          <span class="sep">/</span>
+          <span style="color:#64748b;">${totalUrlaub}</span>
+        </div>
+        <div class="stat-sub">Benötigt in Ferien (Mo–Fr): ${stats2027.urlaubNeeded} Tage</div>
       </div>
     `;
   }
@@ -1344,6 +1401,9 @@
     const loaded = await KinderStorage.loadState();
     if (loaded && Array.isArray(loaded.variants) && loaded.variants.length > 0) {
       appState = loaded;
+      if (typeof appState.totalUrlaubstage !== 'number') {
+        appState.totalUrlaubstage = 30;
+      }
     } else {
       await KinderStorage.saveState(appState);
     }
