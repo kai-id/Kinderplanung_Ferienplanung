@@ -712,7 +712,7 @@
 
   <!-- Aufklappbares Menü 1: Ferien schnell aufteilen -->
   <div class="drawer no-print" id="ferienDrawer">
-    <div class="drawer-label">Schulferien Bayern schnell aufteilen (setzt Kindertage ohne Urlaub)</div>
+    <div class="drawer-label">Schulferien Bayern schnell aufteilen (inkl. umschließender Wochenenden & Brücken-Feiertage)</div>
     <div class="ferien-grid" id="ferienPlannerList"></div>
   </div>
 
@@ -924,6 +924,7 @@
 
   // =========================================================================
   // 2. DATEN: FEIERTAGE & SCHULFERIEN BAYERN (NOV 2026 – DEZ 2027)
+  //    Inklusive umschließender Wochenenden & direkt angrenzender Feiertage
   // =========================================================================
   const HOLIDAYS_BY = {
     '2026-11-01': 'Allerheiligen',
@@ -950,13 +951,13 @@
   };
 
   const FERIEN_BLOCKS = [
-    { id: 'herbst26', name: 'Herbstferien 2026', start: '2026-11-02', end: '2026-11-06' },
-    { id: 'weihnacht26', name: 'Weihnachtsferien 26/27', start: '2026-12-24', end: '2027-01-08' },
-    { id: 'winter27', name: 'Winterferien 2027', start: '2027-02-08', end: '2027-02-12' },
-    { id: 'oster27', name: 'Osterferien 2027', start: '2027-03-22', end: '2027-04-02' },
-    { id: 'pfingst27', name: 'Pfingstferien 2027', start: '2027-05-18', end: '2027-05-28' },
-    { id: 'sommer27', name: 'Sommerferien 2027', start: '2027-08-02', end: '2027-09-13' },
-    { id: 'herbst27', name: 'Herbstferien 2027', start: '2027-11-02', end: '2027-11-05' },
+    { id: 'herbst26', name: 'Herbstferien 2026', start: '2026-10-31', end: '2026-11-08' },
+    { id: 'weihnacht26', name: 'Weihnachtsferien 26/27', start: '2026-12-24', end: '2027-01-10' },
+    { id: 'winter27', name: 'Winterferien 2027', start: '2027-02-06', end: '2027-02-14' },
+    { id: 'oster27', name: 'Osterferien 2027', start: '2027-03-20', end: '2027-04-04' },
+    { id: 'pfingst27', name: 'Pfingstferien 2027', start: '2027-05-15', end: '2027-05-30' },
+    { id: 'sommer27', name: 'Sommerferien 2027', start: '2027-07-31', end: '2027-09-13' },
+    { id: 'herbst27', name: 'Herbstferien 2027', start: '2027-10-30', end: '2027-11-07' },
     { id: 'weihnacht27', name: 'Weihnachtsferien 27/28', start: '2027-12-24', end: '2027-12-31' }
   ];
 
@@ -1029,7 +1030,7 @@
         name: 'Standard-Regelung',
         note: '',
         overrides: {},
-        vacationLabels: {} // iso -> Label string (für jeden Tag eines Blocks gespeichert)
+        vacationLabels: {}
       }
     ]
   };
@@ -1198,10 +1199,8 @@
 
     const newStatus = getDayStatus(date, iso);
     if (!newStatus.hasVacation) {
-      // Wenn kein Urlaub mehr: Label dieses Tages entfernen
       delete variant.vacationLabels[iso];
     } else {
-      // Wenn neuer Urlaubstag an einen bestehenden benannten Urlaubsblock angrenzt: Label übernehmen
       const prevIso = addDaysIso(iso, -1);
       const nextIso = addDaysIso(iso, 1);
       const inheritedLabel = variant.vacationLabels[iso] || variant.vacationLabels[prevIso] || variant.vacationLabels[nextIso];
@@ -1596,7 +1595,7 @@
           <span class="sep">/</span>
           <span style="color:#64748b;">${stats2027.ferienOhneKinder}</span>
         </div>
-        <div class="stat-sub">Schulferien Bayern 2027: ${totalFerien} Tage</div>
+        <div class="stat-sub">Schulferien Bayern 2027 (inkl. WE): ${totalFerien} Tage</div>
       </div>
 
       <div class="stat-card">
@@ -1703,7 +1702,6 @@
     if (!activeModalIso) return;
     setDayState(activeModalIso, targetState);
     persistAndRender();
-    // Wenn Urlaub aktiviert wurde, Modal aktualisieren damit man direkt ein Label eingeben kann
     const date = parseIsoDate(activeModalIso);
     const status = getDayStatus(date, activeModalIso);
     if (status.hasVacation) {
