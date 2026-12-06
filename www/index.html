@@ -925,13 +925,6 @@
     return appState.variants.find(v => v.id === appState.activeId) || appState.variants[0];
   }
 
-  /**
-   * Die 4 möglichen Zustände eines Tages:
-   *  - 'free':            Kein Kindertag, kein Urlaub
-   *  - 'kinder':          Kindertag, kein Urlaub
-   *  - 'vacation':        Kein Kindertag, Urlaub allein
-   *  - 'kinder_vacation': Kindertag + Urlaub mit Kindern
-   */
   function getDayStatus(date, iso) {
     const base = isBaseKindertag(date);
     const variant = getActiveVariant();
@@ -951,8 +944,7 @@
     const isVacationAlone = state === 'vacation';
     const isVacationWithKinder = state === 'kinder_vacation';
 
-    // Abweichung vom Basis-Zustand (für Bilanz & visuelle Marker)
-    const kinderDelta = (hasKinder ? 1 : 0) - (base ? 1 : 0); // +1, 0, -1
+    const kinderDelta = (hasKinder ? 1 : 0) - (base ? 1 : 0);
     const isModified = hasOverride && (state !== (base ? 'kinder' : 'free'));
 
     return {
@@ -992,7 +984,7 @@
   }
 
   /**
-   * 4-Stufen-Klick-Zyklus:
+   * Korrigierter 4-Stufen-Klick-Zyklus:
    * - Basis = 'free':
    *     'free' -> 1. Klick: 'vacation' (Urlaub allein) -> 2. Klick: 'kinder' (Kindertag +) -> 3. Klick: 'kinder_vacation' (Urlaub + Kind) -> 4. Klick: 'free' (Reset)
    * - Basis = 'kinder':
@@ -1004,15 +996,25 @@
 
     let nextState;
     if (!base) {
-      if (state === 'free') nextState = 'vacation';
-      else if (state === 'vacation') nextState = 'kinder';
-      else if (state === 'kinder') nextState = 'kinder_vacation';
-      else nextState = 'free';
+      if (state === 'free') {
+        nextState = 'vacation';
+      } else if (state === 'vacation') {
+        nextState = 'kinder';
+      } else if (state === 'kinder') {
+        nextState = 'kinder_vacation';
+      } else {
+        nextState = 'free';
+      }
     } else {
-      if (state === 'kinder') nextState = 'kinder_vacation';
-      else if (state === 'kinder_vacation') nextState = 'free';
-      else if (state === 'free') nextState = 'vacation';
-      else nextState = 'kinder';
+      if (state === 'kinder') {
+        nextState = 'kinder_vacation';
+      } else if (state === 'kinder_vacation') {
+        nextState = 'free';
+      } else if (state === 'free') {
+        nextState = 'vacation';
+      } else {
+        nextState = 'kinder';
+      }
     }
 
     setDayState(iso, nextState);
@@ -1168,7 +1170,6 @@
             monthKinderCount++;
           }
 
-          // Statistik-Karten ausschließlich für 2027 befüllen
           if (year === 2027 && stats2027) {
             if (status.hasKinder) {
               stats2027.kinderTage++;
