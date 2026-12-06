@@ -723,7 +723,7 @@
       <div class="row-wrap">
         <label for="urlaubTotalInput" style="font-size:13px;font-weight:600;">Gesamte Urlaubstage:</label>
         <input type="number" id="urlaubTotalInput" class="urlaub-input" min="0" max="365" step="0.5" value="30" oninput="updateUrlaubTotal(this.value)" />
-        <span style="font-size:12px;color:#64748b;">(Es werden nur als Urlaub markierte Werktage Mo–Fr ohne Feiertage abgezogen)</span>
+        <span style="font-size:12px;color:#64748b;">(Es werden alle Tage abgezogen, die explizit als Urlaub markiert sind)</span>
       </div>
     </div>
 
@@ -951,14 +951,14 @@
   };
 
   const FERIEN_BLOCKS = [
-    { id: 'herbst26', name: 'Herbstferien 2026', start: '2026-10-31', end: '2026-11-08' },
-    { id: 'weihnacht26', name: 'Weihnachtsferien 26/27', start: '2026-12-24', end: '2027-01-10' },
-    { id: 'winter27', name: 'Winterferien 2027', start: '2027-02-06', end: '2027-02-14' },
-    { id: 'oster27', name: 'Osterferien 2027', start: '2027-03-20', end: '2027-04-04' },
-    { id: 'pfingst27', name: 'Pfingstferien 2027', start: '2027-05-15', end: '2027-05-30' },
-    { id: 'sommer27', name: 'Sommerferien 2027', start: '2027-07-31', end: '2027-09-13' },
-    { id: 'herbst27', name: 'Herbstferien 2027', start: '2027-10-30', end: '2027-11-07' },
-    { id: 'weihnacht27', name: 'Weihnachtsferien 27/28', start: '2027-12-24', end: '2027-12-31' }
+    { id: 'herbst26', name: 'Herbstferien 2026', start: '2026-10-31', end: '2026-11-08', coreStart: '2026-11-02', coreEnd: '2026-11-06' },
+    { id: 'weihnacht26', name: 'Weihnachtsferien 26/27', start: '2026-12-24', end: '2027-01-10', coreStart: '2026-12-24', coreEnd: '2027-01-08' },
+    { id: 'winter27', name: 'Winterferien 2027', start: '2027-02-06', end: '2027-02-14', coreStart: '2027-02-08', coreEnd: '2027-02-12' },
+    { id: 'oster27', name: 'Osterferien 2027', start: '2027-03-20', end: '2027-04-04', coreStart: '2027-03-22', coreEnd: '2027-04-02' },
+    { id: 'pfingst27', name: 'Pfingstferien 2027', start: '2027-05-15', end: '2027-05-30', coreStart: '2027-05-18', coreEnd: '2027-05-28' },
+    { id: 'sommer27', name: 'Sommerferien 2027', start: '2027-07-31', end: '2027-09-13', coreStart: '2027-08-02', coreEnd: '2027-09-13' },
+    { id: 'herbst27', name: 'Herbstferien 2027', start: '2027-10-30', end: '2027-11-07', coreStart: '2027-11-02', coreEnd: '2027-11-05' },
+    { id: 'weihnacht27', name: 'Weihnachtsferien 27/28', start: '2027-12-24', end: '2027-12-31', coreStart: '2027-12-24', coreEnd: '2027-12-31' }
   ];
 
   const MONTH_NAMES = [
@@ -1016,6 +1016,10 @@
 
   function getFerienForDate(iso) {
     return FERIEN_BLOCKS.find(b => iso >= b.start && iso <= b.end) || null;
+  }
+
+  function getCoreFerienForDate(iso) {
+    return FERIEN_BLOCKS.find(b => iso >= b.coreStart && iso <= b.coreEnd) || null;
   }
 
   // =========================================================================
@@ -1442,6 +1446,7 @@
           const iso = toIsoDate(year, monthZeroBased, currentDay);
           const status = getDayStatus(date, iso);
           const ferien = getFerienForDate(iso);
+          const coreFerien = getCoreFerienForDate(iso);
           const holiday = HOLIDAYS_BY[iso];
           const vacBlock = blockMap[iso] || null;
 
@@ -1452,21 +1457,18 @@
           if (year === 2027 && stats2027) {
             if (status.hasKinder) {
               stats2027.kinderTage++;
-              if (ferien) stats2027.ferienMitKindern++;
+              if (coreFerien) stats2027.ferienMitKindernCore++;
+              if (ferien) stats2027.ferienMitKindernInklWe++;
             } else {
               stats2027.keineKinderTage++;
-              if (ferien) stats2027.ferienOhneKinder++;
+              if (coreFerien) stats2027.ferienOhneKinderCore++;
+              if (ferien) stats2027.ferienOhneKinderInklWe++;
             }
 
             if (status.isVacationWithKinder) stats2027.urlaubKinder++;
             if (status.isVacationAlone) stats2027.urlaubAllein++;
             if (status.hasVacation) {
-              stats2027.urlaubGesamtTage++;
-              const dow = date.getDay();
-              const isWeekend = (dow === 0 || dow === 6);
-              if (!isWeekend && !holiday) {
-                stats2027.urlaubWerktage++;
-              }
+              stats2027.urlaubMarkiert++;
             }
 
             if (status.kinderDelta > 0) stats2027.added++;
@@ -1558,12 +1560,13 @@
     const stats2027 = {
       kinderTage: 0,
       keineKinderTage: 0,
-      ferienMitKindern: 0,
-      ferienOhneKinder: 0,
+      ferienMitKindernCore: 0,
+      ferienOhneKinderCore: 0,
+      ferienMitKindernInklWe: 0,
+      ferienOhneKinderInklWe: 0,
       urlaubKinder: 0,
       urlaubAllein: 0,
-      urlaubWerktage: 0,
-      urlaubGesamtTage: 0,
+      urlaubMarkiert: 0,
       added: 0,
       removed: 0
     };
@@ -1580,10 +1583,11 @@
     const netDiff = stats2027.added - stats2027.removed;
     const netText = netDiff > 0 ? `+${netDiff}` : `${netDiff}`;
     const totalDays = stats2027.kinderTage + stats2027.keineKinderTage;
-    const totalFerien = stats2027.ferienMitKindern + stats2027.ferienOhneKinder;
+    const totalFerienCore = stats2027.ferienMitKindernCore + stats2027.ferienOhneKinderCore;
+    const totalFerienInklWe = stats2027.ferienMitKindernInklWe + stats2027.ferienOhneKinderInklWe;
 
     const totalUrlaub = Number(appState.totalUrlaubstage ?? 30);
-    const totalUrlaubUsed = stats2027.urlaubWerktage;
+    const totalUrlaubUsed = stats2027.urlaubMarkiert;
     const availableUrlaub = Math.round((totalUrlaub - totalUrlaubUsed) * 10) / 10;
     const availColor = availableUrlaub >= 0 ? '#059669' : '#dc2626';
 
@@ -1601,11 +1605,11 @@
       <div class="stat-card">
         <div class="stat-label">Ferientage Kinder / Ohne Kinder (2027)</div>
         <div class="stat-main">
-          <span style="color:#0284c7;">${stats2027.ferienMitKindern}</span>
+          <span style="color:#0284c7;">${stats2027.ferienMitKindernCore} <span style="font-size:14px;font-weight:700;">(${stats2027.ferienMitKindernInklWe})</span></span>
           <span class="sep">/</span>
-          <span style="color:#64748b;">${stats2027.ferienOhneKinder}</span>
+          <span style="color:#64748b;">${stats2027.ferienOhneKinderCore} <span style="font-size:14px;font-weight:700;">(${stats2027.ferienOhneKinderInklWe})</span></span>
         </div>
-        <div class="stat-sub">Schulferien Bayern 2027 (inkl. WE): ${totalFerien} Tage</div>
+        <div class="stat-sub">Schulferien 2027: ${totalFerienCore} (${totalFerienInklWe} inkl. WE)</div>
       </div>
 
       <div class="stat-card">
@@ -1615,13 +1619,13 @@
       </div>
 
       <div class="stat-card" style="cursor:pointer;" onclick="toggleDrawer('urlaubDrawer')" title="Urlaube benennen">
-        <div class="stat-label">Urlaub: Ohne WE / Alle Tage (2027)</div>
+        <div class="stat-label">Markierte Urlaubstage / Urlaubstage (2027)</div>
         <div class="stat-main">
-          <span style="color:#8b5cf6;">${stats2027.urlaubWerktage}</span>
+          <span style="color:#8b5cf6;">${totalUrlaubUsed}</span>
           <span class="sep">/</span>
-          <span style="color:#0284c7;">${stats2027.urlaubGesamtTage}</span>
+          <span style="color:#64748b;">${totalUrlaub}</span>
         </div>
-        <div class="stat-sub">Resturlaub: <strong style="color:${availColor};">${availableUrlaub}</strong> von ${totalUrlaub} (${stats2027.urlaubKinder} Kind + ${stats2027.urlaubAllein} Allein)</div>
+        <div class="stat-sub">Verfügbar: <strong style="color:${availColor};">${availableUrlaub}</strong> (${stats2027.urlaubKinder} Kind + ${stats2027.urlaubAllein} Allein)</div>
       </div>
     `;
   }
