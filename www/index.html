@@ -233,7 +233,59 @@
       padding: 4px 7px;
     }
 
-    /* 4 Statistik-Karten (2x2 auf Mobil, 4 nebeneinander auf Desktop) */
+    /* Urlaubs-Blöcke Übersicht */
+    .vacation-blocks-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 8px;
+    }
+
+    .vac-block-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vac-block-card.is-kinder-vac {
+      border-left: 3.5px solid var(--added-border);
+    }
+
+    .vac-block-card.is-alone-vac {
+      border-left: 3.5px solid var(--vacation-border);
+    }
+
+    .vac-block-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .vac-block-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vac-block-title.unnamed {
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .vac-block-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 4 Statistik-Karten */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -384,7 +436,7 @@
 
     .day-cell {
       position: relative;
-      height: 32px;
+      height: 34px;
       text-align: center;
       vertical-align: middle;
       border-radius: 7px;
@@ -402,7 +454,24 @@
     }
 
     .day-empty {
-      height: 32px;
+      height: 34px;
+    }
+
+    .day-num {
+      display: block;
+      line-height: 1.1;
+    }
+
+    .day-vac-tag {
+      display: block;
+      font-size: 8px;
+      font-weight: 800;
+      line-height: 1;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 2px;
     }
 
     /* Farbgebung für die Zustände */
@@ -455,6 +524,17 @@
       font-weight: 700;
     }
 
+    /* Verbundenes Aussehen bei aufeinanderfolgenden Urlaubstagen innerhalb einer Woche */
+    .vac-cont-left {
+      border-top-left-radius: 2px;
+      border-bottom-left-radius: 2px;
+    }
+
+    .vac-cont-right {
+      border-top-right-radius: 2px;
+      border-bottom-right-radius: 2px;
+    }
+
     .is-feiertag {
       color: var(--holiday-text) !important;
       font-weight: 800;
@@ -472,7 +552,7 @@
 
     .change-pip {
       position: absolute;
-      bottom: 1px;
+      top: 2px;
       left: 3px;
       font-size: 8px;
       font-weight: 800;
@@ -511,7 +591,7 @@
     .modal-box {
       background: #fff;
       border-radius: 14px;
-      max-width: 410px;
+      max-width: 420px;
       width: 100%;
       padding: 18px;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
@@ -526,11 +606,38 @@
     .modal-info {
       font-size: 13px;
       color: #334155;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal-info div {
       margin-bottom: 5px;
+    }
+
+    .modal-label-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-label-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .modal-label-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .modal-label-row input {
+      flex: 1;
+      cursor: text;
     }
 
     .modal-actions {
@@ -574,7 +681,7 @@
         gap: 6px;
       }
       .day-cell, .day-empty {
-        height: 21px;
+        height: 23px;
         font-size: 10px;
       }
     }
@@ -591,9 +698,16 @@
     </div>
 
     <div class="row-wrap no-print">
+      <button id="btnUrlaubMenu" class="icon-btn" onclick="toggleDrawer('urlaubDrawer')">Urlaube (<span id="urlaubBlockCount">0</span>)</button>
       <button id="btnFerienMenu" class="icon-btn" onclick="toggleDrawer('ferienDrawer')">Ferien planen</button>
       <button id="btnSettingsMenu" class="icon-btn" onclick="toggleDrawer('settingsDrawer')">Menü & Export</button>
     </div>
+  </div>
+
+  <!-- Aufklappbares Menü: Verbundene Urlaube & Labels -->
+  <div class="drawer no-print" id="urlaubDrawer">
+    <div class="drawer-label">Zusammenhängende Urlaubsblöcke benennen (z. B. „Antalya“)</div>
+    <div id="vacationBlocksList" class="vacation-blocks-list"></div>
   </div>
 
   <!-- Aufklappbares Menü 1: Ferien schnell aufteilen -->
@@ -648,7 +762,8 @@
     <div class="drawer-section" style="font-size:12px;color:#64748b;">
       <div><strong>4er-Zyklus bei Klick:</strong><br/>
         • <em>Basis frei:</em> 1× Urlaub allein (U) → 2× Kindertag (+) → 3× Urlaub mit Kindern (+U) → 4× Reset<br/>
-        • <em>Basis Kindertag:</em> 1× Urlaub mit Kindern (U) → 2× Frei (−) → 3× Urlaub allein (U) → 4× Reset
+        • <em>Basis Kindertag:</em> 1× Urlaub mit Kindern (U) → 2× Frei (−) → 3× Urlaub allein (U) → 4× Reset<br/>
+        • <em>Tipp:</em> Aufeinanderfolgende Urlaubstage werden automatisch zu einem Block verbunden und können unter <strong>„Urlaube“</strong> oder im Modus <strong>„Klick: Tages-Info“</strong> benannt werden.
       </div>
       <div id="storageStatus" style="margin-top:6px;color:#059669;font-weight:600;"></div>
     </div>
@@ -678,15 +793,24 @@
   <div class="months-grid" id="grid2027"></div>
 </div>
 
-<!-- Tages-Detail Modal -->
+<!-- Tages-Detail & Urlaubs-Label Modal -->
 <div class="modal-backdrop" id="dayModal" onclick="if(event.target===this) closeModal()">
   <div class="modal-box">
     <h3 class="modal-title" id="modalDateTitle"></h3>
     <div class="modal-info" id="modalBody"></div>
+
+    <div class="modal-label-box" id="modalVacationLabelBox" style="display:none;">
+      <label for="modalVacLabelInput" id="modalVacLabelHeading">Name für diesen Urlaubsblock (z. B. Antalya)</label>
+      <div class="modal-label-row">
+        <input type="text" id="modalVacLabelInput" placeholder="z. B. Antalya, Ostsee, Balkonien..." onkeydown="if(event.key==='Enter') saveModalVacationLabel()" />
+        <button class="primary" onclick="saveModalVacationLabel()">Speichern</button>
+      </div>
+    </div>
+
     <div class="modal-actions">
       <button class="vacation-btn" onclick="setExplicitStatusModal('vacation')">Urlaub allein (U)</button>
       <button class="accent-btn" onclick="setExplicitStatusModal('kinder_vacation')">Urlaub + Kind (U)</button>
-      <button onclick="setExplicitStatusModal('kinder')">Kindertag (ohne Urlaub)</button>
+      <button class="kinder-btn" onclick="setExplicitStatusModal('kinder')">Kindertag (ohne Urlaub)</button>
       <button onclick="setExplicitStatusModal('free')">Frei (kein Urlaub)</button>
     </div>
     <div class="row-wrap" style="justify-content:flex-end;">
@@ -856,6 +980,12 @@
     return new Date(y, m - 1, d);
   }
 
+  function addDaysIso(iso, deltaDays) {
+    const d = parseIsoDate(iso);
+    d.setDate(d.getDate() + deltaDays);
+    return toIsoDate(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
   function getISOWeekInfo(date) {
     const tmp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
     const dayNum = tmp.getUTCDay() || 7;
@@ -888,7 +1018,7 @@
   }
 
   // =========================================================================
-  // 4. VARIANTEN & 4-ZUSTANDS-LOGIK (KINDERTAG UND URLAUB GETRENNT)
+  // 4. VARIANTEN, ZUSTÄNDE & VERBUNDENE URLAUBS-BLÖCKE MIT LABELS
   // =========================================================================
   let appState = {
     activeId: 'default',
@@ -898,7 +1028,8 @@
         id: 'default',
         name: 'Standard-Regelung',
         note: '',
-        overrides: {}
+        overrides: {},
+        vacationLabels: {} // iso -> Label string (für jeden Tag eines Blocks gespeichert)
       }
     ]
   };
@@ -911,18 +1042,22 @@
     const target = document.getElementById(id);
     const willOpen = !target.classList.contains('open');
     document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+    document.getElementById('btnUrlaubMenu').classList.remove('active-pill');
     document.getElementById('btnFerienMenu').classList.remove('active-pill');
     document.getElementById('btnSettingsMenu').classList.remove('active-pill');
 
     if (willOpen) {
       target.classList.add('open');
+      if (id === 'urlaubDrawer') document.getElementById('btnUrlaubMenu').classList.add('active-pill');
       if (id === 'ferienDrawer') document.getElementById('btnFerienMenu').classList.add('active-pill');
       if (id === 'settingsDrawer') document.getElementById('btnSettingsMenu').classList.add('active-pill');
     }
   }
 
   function getActiveVariant() {
-    return appState.variants.find(v => v.id === appState.activeId) || appState.variants[0];
+    const v = appState.variants.find(item => item.id === appState.activeId) || appState.variants[0];
+    if (!v.vacationLabels) v.vacationLabels = {};
+    return v;
   }
 
   function getDayStatus(date, iso) {
@@ -959,6 +1094,96 @@
     };
   }
 
+  /**
+   * Ermittelt alle zusammenhängenden Urlaubsblöcke (Nov 2026 – Dez 2027).
+   * Aufeinanderfolgende Kalendertage mit hasVacation === true werden zu einem Block verbunden.
+   */
+  function getConnectedVacationBlocks() {
+    const variant = getActiveVariant();
+    const blocks = [];
+    let currentBlock = null;
+
+    let cur = new Date(2026, 10, 1);
+    const end = new Date(2027, 11, 31);
+
+    while (cur <= end) {
+      const iso = toIsoDate(cur.getFullYear(), cur.getMonth(), cur.getDate());
+      const status = getDayStatus(cur, iso);
+
+      if (status.hasVacation) {
+        if (!currentBlock) {
+          currentBlock = {
+            startIso: iso,
+            endIso: iso,
+            dates: [iso],
+            kinderDays: status.hasKinder ? 1 : 0,
+            aloneDays: status.isVacationAlone ? 1 : 0,
+            label: (variant.vacationLabels[iso] || '').trim()
+          };
+        } else {
+          currentBlock.endIso = iso;
+          currentBlock.dates.push(iso);
+          if (status.hasKinder) currentBlock.kinderDays++;
+          if (status.isVacationAlone) currentBlock.aloneDays++;
+          if (!currentBlock.label && variant.vacationLabels[iso]) {
+            currentBlock.label = variant.vacationLabels[iso].trim();
+          }
+        }
+      } else {
+        if (currentBlock) {
+          blocks.push(currentBlock);
+          currentBlock = null;
+        }
+      }
+
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    if (currentBlock) blocks.push(currentBlock);
+    return blocks;
+  }
+
+  /**
+   * Findet den zusammenhängenden Urlaubsblock, zu dem ein bestimmtes Datum gehört.
+   */
+  function getVacationBlockForIso(iso) {
+    return getConnectedVacationBlocks().find(b => iso >= b.startIso && iso <= b.endIso) || null;
+  }
+
+  /**
+   * Setzt das Label für alle Tage eines zusammenhängenden Urlaubsblocks.
+   */
+  function setBlockVacationLabel(startIso, newLabel) {
+    const variant = getActiveVariant();
+    const block = getConnectedVacationBlocks().find(b => b.startIso === startIso);
+    if (!block) return;
+
+    const clean = (newLabel || '').trim();
+    block.dates.forEach(dIso => {
+      if (clean) {
+        variant.vacationLabels[dIso] = clean;
+      } else {
+        delete variant.vacationLabels[dIso];
+      }
+    });
+  }
+
+  function promptRenameVacationBlock(startIso) {
+    const block = getConnectedVacationBlocks().find(b => b.startIso === startIso);
+    if (!block) return;
+
+    const rangeStr = block.startIso === block.endIso
+      ? formatGermanDate(block.startIso)
+      : `${formatShortDate(block.startIso)}–${formatGermanDate(block.endIso)}`;
+
+    const input = prompt(`Name für den Urlaub (${rangeStr}, ${block.dates.length} ${block.dates.length === 1 ? 'Tag' : 'Tage'}):`, block.label || '');
+    if (input === null) return;
+
+    setBlockVacationLabel(startIso, input);
+    persistAndRender();
+    showToast(input.trim() ? `Urlaub benannt: „${input.trim()}“` : 'Urlaubsname entfernt');
+  }
+
   function setDayState(iso, targetState) {
     const date = parseIsoDate(iso);
     const base = isBaseKindertag(date);
@@ -969,6 +1194,20 @@
       delete variant.overrides[iso];
     } else {
       variant.overrides[iso] = targetState;
+    }
+
+    const newStatus = getDayStatus(date, iso);
+    if (!newStatus.hasVacation) {
+      // Wenn kein Urlaub mehr: Label dieses Tages entfernen
+      delete variant.vacationLabels[iso];
+    } else {
+      // Wenn neuer Urlaubstag an einen bestehenden benannten Urlaubsblock angrenzt: Label übernehmen
+      const prevIso = addDaysIso(iso, -1);
+      const nextIso = addDaysIso(iso, 1);
+      const inheritedLabel = variant.vacationLabels[iso] || variant.vacationLabels[prevIso] || variant.vacationLabels[nextIso];
+      if (inheritedLabel) {
+        variant.vacationLabels[iso] = inheritedLabel;
+      }
     }
   }
 
@@ -1035,7 +1274,8 @@
       id: newId,
       name: name.trim(),
       note: current.note || '',
-      overrides: { ...current.overrides }
+      overrides: { ...current.overrides },
+      vacationLabels: { ...(current.vacationLabels || {}) }
     });
     appState.activeId = newId;
     persistAndRender();
@@ -1055,6 +1295,7 @@
     const current = getActiveVariant();
     if (!confirm(`Änderungen in „${current.name}“ zurücksetzen?`)) return;
     current.overrides = {};
+    current.vacationLabels = {};
     persistAndRender();
     showToast('Zurückgesetzt');
   }
@@ -1125,6 +1366,44 @@
     }
   }
 
+  function renderVacationBlocksPanel() {
+    const blocks = getConnectedVacationBlocks();
+    document.getElementById('urlaubBlockCount').textContent = blocks.length;
+
+    const container = document.getElementById('vacationBlocksList');
+    if (blocks.length === 0) {
+      container.innerHTML = `<div style="font-size:12px;color:#64748b;">Noch keine Urlaubstage markiert. Tippe auf Tage im Kalender, um Urlaub zu planen.</div>`;
+      return;
+    }
+
+    container.innerHTML = blocks.map(b => {
+      const rangeStr = b.startIso === b.endIso
+        ? formatGermanDate(b.startIso)
+        : `${formatShortDate(b.startIso)}–${formatGermanDate(b.endIso)}`;
+
+      const typeLabel = b.kinderDays > 0 && b.aloneDays === 0
+        ? 'mit Kindern'
+        : b.aloneDays > 0 && b.kinderDays === 0
+          ? 'allein'
+          : `${b.kinderDays} Kind / ${b.aloneDays} Allein`;
+
+      const cardClass = b.kinderDays > 0 ? 'is-kinder-vac' : 'is-alone-vac';
+      const titleHtml = b.label
+        ? `<div class="vac-block-title">${escapeHtml(b.label)}</div>`
+        : `<div class="vac-block-title unnamed">Unbenannter Urlaub</div>`;
+
+      return `
+        <div class="vac-block-card ${cardClass}">
+          <div class="vac-block-info">
+            ${titleHtml}
+            <div class="vac-block-meta">${rangeStr} • ${b.dates.length} ${b.dates.length === 1 ? 'Tag' : 'Tage'} (${typeLabel})</div>
+          </div>
+          <button onclick="promptRenameVacationBlock('${b.startIso}')">${b.label ? 'Ändern' : 'Benennen'}</button>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderFerienPlanner() {
     const container = document.getElementById('ferienPlannerList');
     container.innerHTML = FERIEN_BLOCKS.map(b => `
@@ -1141,7 +1420,7 @@
     `).join('');
   }
 
-  function buildMonthCard(year, monthZeroBased, stats2027) {
+  function buildMonthCard(year, monthZeroBased, stats2027, blockMap) {
     const firstDay = new Date(year, monthZeroBased, 1);
     const daysInMonth = new Date(year, monthZeroBased + 1, 0).getDate();
     const startWeekday = (firstDay.getDay() + 6) % 7;
@@ -1165,6 +1444,7 @@
           const status = getDayStatus(date, iso);
           const ferien = getFerienForDate(iso);
           const holiday = HOLIDAYS_BY[iso];
+          const vacBlock = blockMap[iso] || null;
 
           if (status.hasKinder) {
             monthKinderCount++;
@@ -1204,22 +1484,34 @@
             classes.push('is-kindertag-removed');
           }
 
+          // Aufeinanderfolgende Urlaubstage optisch verbinden (innerhalb der Wochenzeile)
+          if (vacBlock) {
+            if (col > 0 && iso > vacBlock.startIso) classes.push('vac-cont-left');
+            if (col < 6 && iso < vacBlock.endIso) classes.push('vac-cont-right');
+          }
+
           const ferienPip = (ferien && status.hasKinder) ? `<span class="ferien-pip"></span>` : '';
 
           let changePip = '';
-          if (status.state === 'vacation') {
-            changePip = `<span class="change-pip" style="color:#6d28d9;">U</span>`;
-          } else if (status.state === 'kinder_vacation') {
-            changePip = status.base
-              ? `<span class="change-pip" style="color:#059669;">U</span>`
-              : `<span class="change-pip" style="color:#059669;">+U</span>`;
+          if (status.state === 'kinder_vacation' && !status.base) {
+            changePip = `<span class="change-pip" style="color:#059669;">+</span>`;
           } else if (status.state === 'kinder' && !status.base) {
             changePip = `<span class="change-pip" style="color:#059669;">+</span>`;
           } else if (status.state === 'free' && status.base) {
             changePip = `<span class="change-pip" style="color:#64748b;">−</span>`;
           }
 
-          cellsHtml += `<td class="${classes.join(' ')}" onclick="handleDayClick('${iso}')">${currentDay}${ferienPip}${changePip}</td>`;
+          // Unterzeile in der Zelle: Urlaubsname (wenn vergeben) oder "U"
+          let subTagHtml = '';
+          if (vacBlock) {
+            const tagColor = status.hasKinder ? '#059669' : '#6d28d9';
+            const displayLabel = vacBlock.label ? escapeHtml(vacBlock.label) : 'U';
+            subTagHtml = `<span class="day-vac-tag" style="color:${tagColor};">${displayLabel}</span>`;
+          }
+
+          const titleAttr = vacBlock && vacBlock.label ? ` title="${escapeHtml(vacBlock.label)}"` : '';
+
+          cellsHtml += `<td class="${classes.join(' ')}"${titleAttr} onclick="handleDayClick('${iso}')"><span class="day-num">${currentDay}</span>${subTagHtml}${ferienPip}${changePip}</td>`;
           currentDay++;
         }
       }
@@ -1246,6 +1538,15 @@
 
   function renderAll() {
     renderVariantControls();
+    renderVacationBlocksPanel();
+
+    const blocks = getConnectedVacationBlocks();
+    const blockMap = {};
+    blocks.forEach(b => {
+      b.dates.forEach(d => {
+        blockMap[d] = b;
+      });
+    });
 
     const stats2027 = {
       kinderTage: 0,
@@ -1259,11 +1560,11 @@
     };
 
     document.getElementById('grid2026').innerHTML =
-      buildMonthCard(2026, 10, null) + buildMonthCard(2026, 11, null);
+      buildMonthCard(2026, 10, null, blockMap) + buildMonthCard(2026, 11, null, blockMap);
 
     let html2027 = '';
     for (let m = 0; m < 12; m++) {
-      html2027 += buildMonthCard(2027, m, stats2027);
+      html2027 += buildMonthCard(2027, m, stats2027, blockMap);
     }
     document.getElementById('grid2027').innerHTML = html2027;
 
@@ -1304,7 +1605,7 @@
         <div class="stat-sub">+${stats2027.added} hinzu / −${stats2027.removed} abgewählt</div>
       </div>
 
-      <div class="stat-card" style="cursor:pointer;" onclick="toggleDrawer('settingsDrawer')" title="In Menü & Export anpassen">
+      <div class="stat-card" style="cursor:pointer;" onclick="toggleDrawer('urlaubDrawer')" title="Urlaube benennen">
         <div class="stat-label">Urlaubstage (Verfügbar / Gesamt)</div>
         <div class="stat-main">
           <span style="color:${availColor};">${availableUrlaub}</span>
@@ -1354,6 +1655,7 @@
     const ferien = getFerienForDate(iso);
     const holiday = HOLIDAYS_BY[iso];
     const special = SPECIAL_DAYS_BY[iso];
+    const vacBlock = getVacationBlockForIso(iso);
 
     const stateLabels = {
       'free': 'Frei (kein Kindertag, kein Urlaub)',
@@ -1361,6 +1663,18 @@
       'vacation': 'Urlaubstag allein (ohne Kinder)',
       'kinder_vacation': 'Urlaubstag mit Kindern'
     };
+
+    const labelBox = document.getElementById('modalVacationLabelBox');
+    if (vacBlock) {
+      labelBox.style.display = 'block';
+      const rangeStr = vacBlock.startIso === vacBlock.endIso
+        ? formatGermanDate(vacBlock.startIso)
+        : `${formatShortDate(vacBlock.startIso)}–${formatGermanDate(vacBlock.endIso)} (${vacBlock.dates.length} Tage)`;
+      document.getElementById('modalVacLabelHeading').textContent = `Urlaubs-Label (${rangeStr})`;
+      document.getElementById('modalVacLabelInput').value = vacBlock.label || '';
+    } else {
+      labelBox.style.display = 'none';
+    }
 
     document.getElementById('modalDateTitle').textContent = `${weekday}, ${formatGermanDate(iso)} (KW ${kw}/${isoYear})`;
     document.getElementById('modalBody').innerHTML = `
@@ -1374,11 +1688,29 @@
     document.getElementById('dayModal').classList.add('open');
   }
 
+  function saveModalVacationLabel() {
+    if (!activeModalIso) return;
+    const vacBlock = getVacationBlockForIso(activeModalIso);
+    if (!vacBlock) return;
+    const val = document.getElementById('modalVacLabelInput').value;
+    setBlockVacationLabel(vacBlock.startIso, val);
+    persistAndRender();
+    showToast(val.trim() ? `Gespeichert: „${val.trim()}“` : 'Label entfernt');
+    closeModal();
+  }
+
   function setExplicitStatusModal(targetState) {
     if (!activeModalIso) return;
     setDayState(activeModalIso, targetState);
     persistAndRender();
-    closeModal();
+    // Wenn Urlaub aktiviert wurde, Modal aktualisieren damit man direkt ein Label eingeben kann
+    const date = parseIsoDate(activeModalIso);
+    const status = getDayStatus(date, activeModalIso);
+    if (status.hasVacation) {
+      openDayModal(activeModalIso);
+    } else {
+      closeModal();
+    }
   }
 
   function closeModal() {
@@ -1459,10 +1791,11 @@
       const nextDay = new Date(item.date);
       nextDay.setDate(nextDay.getDate() + 1);
       const endStr = toIsoDate(nextDay.getFullYear(), nextDay.getMonth(), nextDay.getDate()).replace(/-/g, '');
+      const vacLabel = (variant.vacationLabels && variant.vacationLabels[item.iso]) ? ` – ${variant.vacationLabels[item.iso]}` : '';
 
       let summary = 'Kindertag';
-      if (item.status.state === 'vacation') summary = 'Urlaubstag allein (U)';
-      else if (item.status.state === 'kinder_vacation') summary = 'Urlaubstag mit Kindern (U)';
+      if (item.status.state === 'vacation') summary = `Urlaubstag allein (U)${vacLabel}`;
+      else if (item.status.state === 'kinder_vacation') summary = `Urlaubstag mit Kindern (U)${vacLabel}`;
       else if (item.status.state === 'kinder' && !item.status.base) summary = 'Kindertag (+)';
       else if (item.status.state === 'free' && item.status.base) summary = 'Kindertag ENTFÄLLT (−)';
 
@@ -1488,17 +1821,25 @@
     const changes = getAllPlannedDates(true);
     const added = changes.filter(c => c.status.kinderDelta > 0).map(c => formatGermanDate(c.iso));
     const removed = changes.filter(c => c.status.kinderDelta < 0).map(c => formatGermanDate(c.iso));
-    const vacKinder = changes.filter(c => c.status.isVacationWithKinder).map(c => formatGermanDate(c.iso));
-    const vacAlone = changes.filter(c => c.status.isVacationAlone).map(c => formatGermanDate(c.iso));
+    const vacBlocks = getConnectedVacationBlocks();
+
+    const vacLines = vacBlocks.map(b => {
+      const range = b.startIso === b.endIso
+        ? formatGermanDate(b.startIso)
+        : `${formatShortDate(b.startIso)}–${formatGermanDate(b.endIso)}`;
+      const title = b.label ? b.label : 'Urlaub';
+      return `• ${title}: ${range} (${b.dates.length} Tage)`;
+    });
 
     const text = [
       `Kinderplanung (${variant.name})`,
       variant.note ? `Notiz: ${variant.note}` : '',
       '',
+      `Urlaube (${vacBlocks.length}):`,
+      vacLines.length ? vacLines.join('\n') : '• Keine',
+      '',
       `Kindertage hinzu (+${added.length}): ${added.length ? added.join(', ') : 'Keine'}`,
-      `Kindertage abgewählt (−${removed.length}): ${removed.length ? removed.join(', ') : 'Keine'}`,
-      `Urlaub mit Kindern (${vacKinder.length}): ${vacKinder.length ? vacKinder.join(', ') : 'Keine'}`,
-      `Urlaub allein (${vacAlone.length}): ${vacAlone.length ? vacAlone.join(', ') : 'Keine'}`
+      `Kindertage abgewählt (−${removed.length}): ${removed.length ? removed.join(', ') : 'Keine'}`
     ].filter(Boolean).join('\n');
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
