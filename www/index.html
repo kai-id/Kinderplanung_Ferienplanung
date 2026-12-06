@@ -723,7 +723,7 @@
       <div class="row-wrap">
         <label for="urlaubTotalInput" style="font-size:13px;font-weight:600;">Gesamte Urlaubstage:</label>
         <input type="number" id="urlaubTotalInput" class="urlaub-input" min="0" max="365" step="0.5" value="30" oninput="updateUrlaubTotal(this.value)" />
-        <span style="font-size:12px;color:#64748b;">(Es werden nur Tage abgezogen, die explizit als Urlaub markiert sind)</span>
+        <span style="font-size:12px;color:#64748b;">(Es werden nur als Urlaub markierte Werktage Mo–Fr ohne Feiertage abgezogen)</span>
       </div>
     </div>
 
@@ -1460,6 +1460,14 @@
 
             if (status.isVacationWithKinder) stats2027.urlaubKinder++;
             if (status.isVacationAlone) stats2027.urlaubAllein++;
+            if (status.hasVacation) {
+              stats2027.urlaubGesamtTage++;
+              const dow = date.getDay();
+              const isWeekend = (dow === 0 || dow === 6);
+              if (!isWeekend && !holiday) {
+                stats2027.urlaubWerktage++;
+              }
+            }
 
             if (status.kinderDelta > 0) stats2027.added++;
             if (status.kinderDelta < 0) stats2027.removed++;
@@ -1554,6 +1562,8 @@
       ferienOhneKinder: 0,
       urlaubKinder: 0,
       urlaubAllein: 0,
+      urlaubWerktage: 0,
+      urlaubGesamtTage: 0,
       added: 0,
       removed: 0
     };
@@ -1573,7 +1583,7 @@
     const totalFerien = stats2027.ferienMitKindern + stats2027.ferienOhneKinder;
 
     const totalUrlaub = Number(appState.totalUrlaubstage ?? 30);
-    const totalUrlaubUsed = stats2027.urlaubKinder + stats2027.urlaubAllein;
+    const totalUrlaubUsed = stats2027.urlaubWerktage;
     const availableUrlaub = Math.round((totalUrlaub - totalUrlaubUsed) * 10) / 10;
     const availColor = availableUrlaub >= 0 ? '#059669' : '#dc2626';
 
@@ -1605,13 +1615,13 @@
       </div>
 
       <div class="stat-card" style="cursor:pointer;" onclick="toggleDrawer('urlaubDrawer')" title="Urlaube benennen">
-        <div class="stat-label">Urlaubstage (Verfügbar / Gesamt)</div>
+        <div class="stat-label">Urlaub: Ohne WE / Alle Tage (2027)</div>
         <div class="stat-main">
-          <span style="color:${availColor};">${availableUrlaub}</span>
+          <span style="color:#8b5cf6;">${stats2027.urlaubWerktage}</span>
           <span class="sep">/</span>
-          <span style="color:#64748b;">${totalUrlaub}</span>
+          <span style="color:#0284c7;">${stats2027.urlaubGesamtTage}</span>
         </div>
-        <div class="stat-sub">Verplant: ${stats2027.urlaubKinder} Kind + ${stats2027.urlaubAllein} Allein</div>
+        <div class="stat-sub">Resturlaub: <strong style="color:${availColor};">${availableUrlaub}</strong> von ${totalUrlaub} (${stats2027.urlaubKinder} Kind + ${stats2027.urlaubAllein} Allein)</div>
       </div>
     `;
   }
